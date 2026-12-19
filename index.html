@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070A12" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SUAP Terrain" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="apple-touch-icon" href="./assets/icon-192.svg" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <title>SUAP Terrain — Références Techniques Nationales PSE 2026</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-row">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4v16M4 12h16" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="brand-title">SUAP Terrain</h1>
+              <p class="brand-sub">DGSCGC · PSE1/PSE2 · Éd. juillet 2026</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <span id="offline-pill" class="status-pill" title="Application prête hors-ligne">
+              <span class="dot"></span>
+              <span id="offline-text">Hors-ligne prêt</span>
+            </span>
+            <button id="install-btn" class="icon-btn" style="display: none" title="Installer l'application">
+              Installer
+            </button>
+            <button id="theme-toggle" class="icon-btn" title="Basculer mode Nuit VSAV / Jour Soleil" aria-label="Changer de thème">
+              ☀️
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="app-main" class="app-main" aria-live="polite"></main>
+
+      <footer class="disclaimer">
+        Aide-mémoire personnel basé sur le recueil de logigrammes DGSCGC (édition juillet 2026). Les textes officiels des références techniques nationales, protocoles SDIS et ordres médicaux priment toujours.
+      </footer>
+
+      <nav class="bottom-nav" aria-label="Navigation principale">
+        <div class="bottom-nav-inner">
+          <button class="nav-btn active" data-tab="fiches">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              <path d="M9 7h7M9 11h7" />
+            </svg>
+            <span>Référentiel</span>
+          </button>
+
+          <button class="nav-btn" data-tab="outils">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+            <span>Outils / RCP</span>
+          </button>
+
+          <button class="nav-btn" data-tab="bilan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <rect x="8" y="2" width="8" height="4" rx="1" />
+              <path d="M9 12h6M9 16h6" />
+            </svg>
+            <span>Bilan VSAV</span>
+          </button>
+
+          <button class="nav-btn" data-tab="sdis">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+            <span>Mon SDIS</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <div id="modal-root"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script defer src="./js/data/constantes.js"></script>
+    <script defer src="./js/data/referentiel.js"></script>
+    <script defer src="./js/modules/fiches.js"></script>
+    <script defer src="./js/modules/outils.js"></script>
+    <script defer src="./js/modules/bilan.js"></script>
+    <script defer src="./js/modules/sdis.js"></script>
+    <script defer src="./js/app.js"></script>
+  </body>
+</html>
