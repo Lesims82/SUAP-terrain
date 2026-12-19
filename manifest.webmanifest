@@ -1,26 +1,40 @@
 {
-  "name": "SUAP Terrain — Références Techniques Nationales PSE 2026",
+  "id": "./",
+  "name": "SUAP Terrain — Secourisme Pompier PSE 2026",
   "short_name": "SUAP Terrain",
-  "description": "Application terrain hors-ligne pour sapeurs-pompiers basée sur les Références Techniques Nationales DGSCGC (Édition juillet 2026) : logigrammes LOGI/00 à LOGI/14, scores, O2, RCP, bilan VSAV et protocoles SDIS.",
-  "start_url": "./index.html",
+  "description": "Application terrain hors-ligne pour sapeurs-pompiers basée sur les Références Techniques Nationales DGSCGC (Édition juillet 2026).",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
   "orientation": "portrait",
   "background_color": "#070A12",
   "theme_color": "#070A12",
   "lang": "fr",
   "icons": [
     {
-      "src": "./assets/icon-192.svg",
+      "src": "./assets/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "./assets/icon-512.svg",
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

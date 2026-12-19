@@ -1,13 +1,14 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v1';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v3';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/styles.css',
-  './assets/favicon.svg',
-  './assets/icon-192.svg',
-  './assets/icon-512.svg',
+  './assets/favicon.png',
+  './assets/apple-touch-icon.png',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './js/data/constantes.js',
   './js/data/referentiel.js',
   './js/modules/fiches.js',
