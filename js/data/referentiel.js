@@ -1,7 +1,7 @@
 window.SUAP = window.SUAP || {};
 
 window.SUAP.CATEGORIES = [
-  { id: 'all', label: 'Tous (LOGI 00–14)' },
+  { id: 'all', label: 'Toutes (Fiches 00–14)' },
   { id: 'general', label: 'Processus & Sécurité' },
   { id: 'detresses', label: '2e–3e Regard (Vital)' },
   { id: 'lesions', label: 'Plaies, Brûlures & Trauma' },
@@ -14,10 +14,10 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-00',
-    code: 'LOGI / 00 / 07-2026',
+    code: 'FICHE 00 · 07-2026',
     number: '00',
     title: 'Pour toute intervention (Processus général)',
-    shortTitle: 'LOGI 00 · Général',
+    shortTitle: '00 · Processus général',
     category: 'general',
     urgency: 'procedure',
     levels: ['PSE1', 'PSE2'],
@@ -96,7 +96,7 @@ window.SUAP.PROTOCOLS = [
     ],
     redFlags: [
       'Pour toute intervention, la logique est toujours la même : on retrouve toujours les mêmes sous-processus.',
-      'En cas de texte juridique ou d’ambiguïté, les textes des références techniques nationales priment toujours sur les logigrammes (DGSCGC juillet 2026).',
+      'En cas de texte juridique ou d’ambiguïté, les textes officiels des références techniques nationales priment toujours sur ces fiches réflexes (DGSCGC juillet 2026).',
     ],
   },
 
@@ -105,7 +105,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-01',
-    code: 'LOGI / 01 / 07-2026',
+    code: 'FICHE 01 · 07-2026',
     number: '01',
     title: 'Sécuriser l’intervention',
     shortTitle: '01 · Sécuriser',
@@ -203,7 +203,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-02',
-    code: 'LOGI / 02 / 07-2026',
+    code: 'FICHE 02 · 07-2026',
     number: '02',
     title: 'Effectuer le repérage de nombreuses victimes',
     shortTitle: '02 · Repérage NOVI',
@@ -226,7 +226,7 @@ window.SUAP.PROTOCOLS = [
       {
         title: '1. Engagement & Sécurisation',
         details: [
-          'Sécuriser l’intervention [LOGI/01]. Le repérage sur le chantier doit être TRÈS RAPIDE et repose sur des critères simples.',
+          'Sécuriser l’intervention [Fiche 01]. Le repérage sur le chantier doit être TRÈS RAPIDE et repose sur des critères simples.',
           'Aborder la victime la plus proche, poser le bracelet si possible, puis changer de victime.',
         ],
       },
@@ -301,7 +301,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-03',
-    code: 'LOGI / 03 / 07-2026',
+    code: 'FICHE 03 · 07-2026',
     number: '03',
     title: 'Arrêter l’hémorragie',
     shortTitle: '03 · Hémorragie',
@@ -339,7 +339,7 @@ window.SUAP.PROTOCOLS = [
         title: '2. Limiter les conséquences & Surveiller',
         details: [
           'Allonger la victime et la RÉCHAUFFER (lutte active contre l’hypothermie).',
-          'Surveiller l’apparition de signes de détresse circulatoire [LOGI/07] et contrôler en permanence l’efficacité de l’arrêt du saignement.',
+          'Surveiller l’apparition de signes de détresse circulatoire [Fiche 07] et contrôler en permanence l’efficacité de l’arrêt du saignement.',
           'En cas de reprise d’une hémorragie externe → reprendre immédiatement la boucle d’arrêt d’hémorragie.',
         ],
       },
@@ -356,7 +356,7 @@ window.SUAP.PROTOCOLS = [
       {
         title: 'Extériorisée — Oreille',
         badge: 'PSE1',
-        bullets: ['Appliquer la conduite à tenir d’un traumatisme du crâne [LOGI/11].'],
+        bullets: ['Appliquer la conduite à tenir d’un traumatisme du crâne [Fiche 11].'],
       },
       {
         title: 'Extériorisée — Nez',
@@ -398,7 +398,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-04',
-    code: 'LOGI / 04 / 07-2026',
+    code: 'FICHE 04 · 07-2026',
     number: '04',
     title: 'Libérer les voies aériennes',
     shortTitle: '04 · Libérer VA',
@@ -424,7 +424,7 @@ window.SUAP.PROTOCOLS = [
         title: '1. Obstruction par corps étranger',
         critical: true,
         details: [
-          'La victime tousse efficacement ? OUI → Encourager la toux → Position d’attente [LOGI/08] → Poursuivre l’intervention.',
+          'La victime tousse efficacement ? OUI → Encourager la toux → Position d’attente [Fiche 08] → Poursuivre l’intervention.',
           'Toux absente ou inefficace (obstruction grave) :',
           '• Perte de connaissance → [05 - Réanimer la victime] + alerte.',
           '• Consciente → Alterner 1 à 5 claques dans le dos ↔ 1 à 5 compressions :',
@@ -438,7 +438,7 @@ window.SUAP.PROTOCOLS = [
         details: [
           'La victime demande son traitement ? OUI → Aide à la prise de médicaments (auto-injecteur adrénaline).',
           'Absence d’amélioration dans les 5 minutes ou récidive → renouveler l’aide à la prise de médicament.',
-          'Si non amélioré ou absence de traitement → Détresse respiratoire [LOGI/07]. Si amélioration → Positions d’attente [LOGI/08].',
+          'Si non amélioré ou absence de traitement → Détresse respiratoire [Fiche 07]. Si amélioration → Positions d’attente [Fiche 08].',
         ],
       },
       {
@@ -465,7 +465,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-05',
-    code: 'LOGI / 05 / 07-2026',
+    code: 'FICHE 05 · 07-2026',
     number: '05',
     title: 'Réanimer une victime (ACR & Détresse ventilation)',
     shortTitle: '05 · Réanimer (RCP)',
@@ -535,7 +535,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-06',
-    code: 'LOGI / 06 / 07-2026',
+    code: 'FICHE 06 · 07-2026',
     number: '06',
     title: 'Maintenir les voies aériennes libres',
     shortTitle: '06 · Maintenir VA / PLS',
@@ -569,14 +569,14 @@ window.SUAP.PROTOCOLS = [
         title: '2. Encombrement, Oxygène & Surveillance',
         details: [
           'Voies aériennes encombrées ? → Aspirer les sécrétions.',
-          'Nécessité d’oxygène ? → Inhalation d’oxygène [LOGI/07].',
+          'Nécessité d’oxygène ? → Inhalation d’oxygène [Fiche 07].',
           'Protéger la victime contre le froid, la chaleur ou les intempéries.',
           'Poursuivre le bilan et surveiller attentivement la conscience et la respiration en continu.',
         ],
       },
     ],
     redFlags: [
-      'À la moindre disparition ou anomalie de la respiration → retourner sur le dos et passer immédiatement sur [LOGI/05 - Réanimer].',
+      'À la moindre disparition ou anomalie de la respiration → retourner sur le dos et passer immédiatement sur [Fiche 05 - Réanimer].',
     ],
   },
 
@@ -585,7 +585,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-07',
-    code: 'LOGI / 07 / 07-2026',
+    code: 'FICHE 07 · 07-2026',
     number: '07',
     title: 'Limiter l’aggravation d’une détresse vitale',
     shortTitle: '07 · Détresses & O₂',
@@ -655,7 +655,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-08',
-    code: 'LOGI / 08 / 07-2026',
+    code: 'FICHE 08 · 07-2026',
     number: '08',
     title: 'Mettre en position d’attente',
     shortTitle: '08 · Positions d’attente',
@@ -695,7 +695,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-09',
-    code: 'LOGI / 09 / 07-2026',
+    code: 'FICHE 09 · 07-2026',
     number: '09',
     title: 'Prendre en charge une plaie',
     shortTitle: '09 · Plaies & Morsures',
@@ -727,7 +727,7 @@ window.SUAP.PROTOCOLS = [
         title: '2. Plaie GRAVE — Conduite spécifique par localisation',
         critical: true,
         details: [
-          'Si hémorragie → [03 - Arrêter l’hémorragie]. Sinon : NE PAS RETIRER LE CORPS ÉTRANGER → Mettre en position d’attente [LOGI/08].',
+          'Si hémorragie → [03 - Arrêter l’hémorragie]. Sinon : NE PAS RETIRER LE CORPS ÉTRANGER → Mettre en position d’attente [Fiche 08].',
           'THORAX : laisser la plaie à l’air libre (si disponible, dispositif non occlusif possible).',
           'DENT : rincer la dent 10 secondes max à l’eau ou sérum physiologique ; l’envelopper dans un film étirable, à défaut dans de la salive ou du lait de vache.',
           'AMPUTATION ou ARRACHEMENT : pansement compressif (même en l’absence de saignement) + conditionner la partie amputée.',
@@ -784,7 +784,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-10',
-    code: 'LOGI / 10 / 07-2026',
+    code: 'FICHE 10 · 07-2026',
     number: '10',
     title: 'Prendre en charge une brûlure',
     shortTitle: '10 · Brûlures',
@@ -806,7 +806,7 @@ window.SUAP.PROTOCOLS = [
         title: '1. Brûlure THERMIQUE / ÉLECTRIQUE',
         critical: true,
         details: [
-          'Vérifier les conditions : victime consciente + pas de détresse circulatoire + brûlure ≤ 30 minutes ? Si délai > 30 min ou détresse → Poursuite du bilan / Détresses vitales [LOGI/07].',
+          'Vérifier les conditions : victime consciente + pas de détresse circulatoire + brûlure ≤ 30 minutes ? Si délai > 30 min ou détresse → Poursuite du bilan / Détresses vitales [Fiche 07].',
           'Brûlure SIMPLE : refroidir jusqu’à disparition de la douleur → Avis médical si antitétanique non à jour ou infection dans les 24h.',
           'Brûlure GRAVE : refroidir 10 minutes minimum, idéalement 20 minutes ou jusqu’à consignes médicales (avec alerte régulation).',
           'Ôter (ou faire ôter) les vêtements — SAUF ceux qui adhèrent à la peau — et les bijoux, tout en arrosant.',
@@ -818,7 +818,7 @@ window.SUAP.PROTOCOLS = [
         critical: true,
         details: [
           'PROJECTION (corps et œil) : Se protéger → Rincer abondamment la zone atteinte en veillant à ce que l’eau ne coule pas sur des zones saines (si œil : essayer de maintenir l’œil ouvert) → Ôter les vêtements non adhérents en arrosant → Poursuivre bilan.',
-          'INHALATION (PSE1) : Lutter contre une éventuelle détresse respiratoire [LOGI/07].',
+          'INHALATION (PSE1) : Lutter contre une éventuelle détresse respiratoire [Fiche 07].',
           'INGESTION (PSE1) : Allonger sur le côté · NE PAS faire vomir · Garder l’emballage du produit.',
         ],
       },
@@ -845,7 +845,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-11',
-    code: 'LOGI / 11 / 07-2026',
+    code: 'FICHE 11 · 07-2026',
     number: '11',
     title: 'Prendre en charge un traumatisme',
     shortTitle: '11 · Traumatismes',
@@ -933,7 +933,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-12',
-    code: 'LOGI / 12 / 07-2026',
+    code: 'FICHE 12 · 07-2026',
     number: '12',
     title: 'Prendre en charge un malaise',
     shortTitle: '12 · Malaises',
@@ -959,7 +959,7 @@ window.SUAP.PROTOCOLS = [
         title: 'Trame générale Malaise',
         details: [
           '1er regard → 2e et 3e regards → Soustraire la victime à la cause.',
-          'Installer en position d’attente [LOGI/08] → Réaliser le 4e regard (OPQRST / MHTAF / constantes).',
+          'Installer en position d’attente [Fiche 08] → Réaliser le 4e regard (OPQRST / MHTAF / constantes).',
           'Médicament (sur demande de la victime ou du médecin) → Aide à la prise de médicament.',
           'Sucre (sur demande de la victime ou du médecin) → Aide à la prise de sucre.',
           'Prendre un AVIS MÉDICAL → Protéger → Poursuivre l’intervention.',
@@ -1031,7 +1031,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-13',
-    code: 'LOGI / 13 / 07-2026',
+    code: 'FICHE 13 · 07-2026',
     number: '13',
     title: 'Prendre en charge une atteinte circonstancielle',
     shortTitle: '13 · Circonstancielles',
@@ -1054,9 +1054,9 @@ window.SUAP.PROTOCOLS = [
     ],
     steps: [
       {
-        title: 'Principe d’application terrain (LOGI / 13)',
+        title: 'Principe d’application terrain (Fiche 13)',
         details: [
-          'Cette fiche met en évidence les variations en fonction du thème vis-à-vis de la procédure générale [LOGI/00].',
+          'Cette fiche met en évidence les variations en fonction du thème vis-à-vis de la procédure générale [Fiche 00].',
           'Sur le terrain, appliquer la procédure générale et intégrer chaque variation au regard indiqué (1👁, 2👁, 3👁, 4👁).',
         ],
       },
@@ -1078,7 +1078,7 @@ window.SUAP.PROTOCOLS = [
         badge: 'PSE2 · 1👁 3👁 4👁',
         tone: 'danger',
         bullets: [
-          '1👁 Ingestion / Inhalation : appliquer la conduite à tenir brûlure chimique [LOGI/10].',
+          '1👁 Ingestion / Inhalation : appliquer la conduite à tenir brûlure chimique [Fiche 10].',
           '3👁 Opiacés / opioïdes avec respiration < 12 mvt/min → Oxygène.',
           '4👁 Respiration < 6 mvt/min et âge > 14 ans → Naloxone par voie nasale (absence d’évolution ou réapparition des signes : 1 injection toutes les 3 min).',
         ],
@@ -1169,7 +1169,7 @@ window.SUAP.PROTOCOLS = [
   // =========================================================================
   {
     id: 'logi-14',
-    code: 'LOGI / 14 / 07-2026',
+    code: 'FICHE 14 · 07-2026',
     number: '14',
     title: 'Surveiller et transporter la victime sous surveillance',
     shortTitle: '14 · Surveillance & Transport',

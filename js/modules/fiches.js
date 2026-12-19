@@ -60,7 +60,7 @@ window.SUAP = window.SUAP || {};
           id="protocol-search"
           class="search-input"
           type="search"
-          placeholder="Rechercher : ACR, garrot, O2, AVC, Naloxone, NOVI, LOGI 07..."
+          placeholder="Rechercher : ACR, garrot, O2, AVC, Naloxone, NOVI, Fiche 07..."
           value="${escapeHtml(state.query)}"
           autocomplete="off"
         />
@@ -84,7 +84,7 @@ window.SUAP = window.SUAP || {};
               .map(
                 (p) => `
               <button class="quick-btn ${p.urgency}" data-open-protocol="${p.id}">
-                <span class="quick-code">LOGI / ${p.number}</span>
+                <span class="quick-code">Fiche ${p.number}</span>
                 <span class="quick-title">${escapeHtml(p.shortTitle.replace(/^\d+\s*·\s*/, ''))}</span>
               </button>
             `
@@ -108,7 +108,7 @@ window.SUAP = window.SUAP || {};
 
       <section>
         <div class="section-label">
-          <span>Logigrammes officiels DGSCGC</span>
+          <span>Fiches réflexes DGSCGC</span>
           <span>${filtered.length} fiche${filtered.length > 1 ? 's' : ''}</span>
         </div>
 
@@ -116,7 +116,7 @@ window.SUAP = window.SUAP || {};
           filtered.length === 0
             ? `<div class="card" style="text-align:center; padding: 28px 16px;">
                  <p style="margin:0 0 8px; font-weight:700;">Aucune fiche ne correspond à « ${escapeHtml(state.query)} »</p>
-                 <button class="btn btn-secondary" id="reset-search-btn">Afficher tout le référentiel</button>
+                 <button class="btn btn-secondary" id="reset-search-btn">Afficher toutes les fiches réflexes</button>
                </div>`
             : `<div class="protocol-list">
                 ${filtered
@@ -256,7 +256,7 @@ window.SUAP = window.SUAP || {};
               p.id !== 'logi-00'
                 ? `<div style="display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="btn btn-secondary" style="min-height:38px; padding:6px 12px; font-size:0.8rem;" data-jump-protocol="logi-00">
-                      ← Retour LOGI / 00 (Processus général)
+                      ← Retour Fiche 00 (Processus général)
                     </button>
                     ${
                       hasChecked
@@ -298,7 +298,7 @@ window.SUAP = window.SUAP || {};
               p.flowLinks && p.flowLinks.length
                 ? `<section class="card">
                     <div class="section-label">
-                      <span>Sous-processus cliquables (comme le PDF DGSCGC)</span>
+                      <span>Fiches réflexes liées (accès direct)</span>
                       <span>14 fiches</span>
                     </div>
                     <div class="flow-grid">

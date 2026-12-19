@@ -202,7 +202,7 @@ window.SUAP = window.SUAP || {};
       <div class="card" style="display:flex; flex-direction:column; gap:14px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
           <div>
-            <span class="protocol-code">LOGI / 05 / 07-2026</span>
+            <span class="protocol-code">FICHE 05 · 07-2026</span>
             <h2 class="protocol-title" style="margin-top:4px;">Métronome & Chrono RCP</h2>
           </div>
           <button id="cpr-sound-btn" class="icon-btn">
@@ -247,7 +247,7 @@ window.SUAP = window.SUAP || {};
 
         <div class="field-grid">
           <div class="field">
-            <label>Protocole (LOGI/05)</label>
+            <label>Protocole (Fiche 05)</label>
             <select id="cpr-mode-select" class="select">
               <option value="30:2" ${state.cprMode === '30:2' ? 'selected' : ''}>Adulte — 30 : 2 (2 mains)</option>
               <option value="15:2" ${state.cprMode === '15:2' ? 'selected' : ''}>Enfant / Nourrisson — 15 : 2</option>
@@ -393,7 +393,7 @@ window.SUAP = window.SUAP || {};
     body.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div class="card">
-          <div class="section-label"><span>Score rapide EVDA (LOGI / 07)</span></div>
+          <div class="section-label"><span>Score rapide EVDA (Fiche 07)</span></div>
           <div class="quick-grid">
             ${evdaItems
               .map(
@@ -566,7 +566,7 @@ window.SUAP = window.SUAP || {};
         </div>
 
         <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-          <div class="section-label"><span>Échelle officielle O₂ — LOGI / 07 (Juillet 2026)</span></div>
+          <div class="section-label"><span>Échelle officielle O₂ — Fiche 07 (Juillet 2026)</span></div>
           ${window.SUAP.CONSTANTES.oxygenScale
             .map(
               (s) => `

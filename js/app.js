@@ -1,7 +1,7 @@
 window.SUAP = window.SUAP || {};
 
 (function () {
-  const THEME_KEY = 'suap_terrain_theme_v1';
+  const THEME_KEY = 'suap_terrain_theme_v2';
   let activeTab = 'fiches';
   let deferredInstallPrompt = null;
   let toastTimer = null;
@@ -73,10 +73,10 @@ window.SUAP = window.SUAP || {};
   }
 
   function init() {
-    // Theme init (default: dark night mode for VSAV)
-    let savedTheme = 'night';
+    // Theme init (default: light day mode)
+    let savedTheme = 'day';
     try {
-      savedTheme = localStorage.getItem(THEME_KEY) || 'night';
+      savedTheme = localStorage.getItem(THEME_KEY) || 'day';
     } catch (_) {}
     applyTheme(savedTheme);
 

@@ -121,7 +121,7 @@ window.SUAP = window.SUAP || {};
       lines.push('');
       lines.push('GESTES EFFECTUÉS : ' + bilan.gestes.join(', '));
     }
-    lines.push(`SURVEILLANCE (LOGI/14) : Toutes les ${bilan.surveillanceMode} min`);
+    lines.push(`SURVEILLANCE (Fiche 14) : Toutes les ${bilan.surveillanceMode} min`);
     return lines.join('\n');
   }
 
@@ -272,7 +272,7 @@ window.SUAP = window.SUAP || {};
 
       <!-- MHTAF (DGSCGC 2026) & Lésions -->
       <section class="card" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="section-label"><span>Interrogatoire MHTAF (LOGI / 00 — 2026)</span></div>
+        <div class="section-label"><span>Interrogatoire MHTAF (Fiche 00 — 2026)</span></div>
         <div class="field-grid">
           <div class="field">
             <label>M — Maladies</label>
