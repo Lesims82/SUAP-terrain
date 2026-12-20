@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Logo SDIS 82 Tarn-et-Garonne">
+  <rect x="2" y="2" width="116" height="116" rx="4" fill="#C8102E"/>
+  <!-- Stylized white SDIS 82 monogram faithful to official Tarn-et-Garonne emblem -->
+  <path
+    d="M36 22 C33 44, 30 66, 26 96"
+    stroke="#FFFFFF"
+    stroke-width="7.5"
+    stroke-linecap="round"
+  />
+  <path
+    d="M30 33 C52 29, 76 23, 98 18"
+    stroke="#FFFFFF"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+  <path
+    d="M18 59 C44 55, 70 50, 96 47"
+    stroke="#FFFFFF"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+  <path
+    d="M72 49 C61 61, 56 76, 61 88 C66 98, 84 99, 102 91"
+    stroke="#FFFFFF"
+    stroke-width="7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M22 97 C44 92, 70 86, 98 82"
+    stroke="#FFFFFF"
+    stroke-width="6.5"
+    stroke-linecap="round"
+  />
+</svg>

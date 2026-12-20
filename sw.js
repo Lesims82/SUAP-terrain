@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v6';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v8';
 const NETWORK_TIMEOUT_MS = 2000;
 
 const ASSETS = [
@@ -10,6 +10,8 @@ const ASSETS = [
   './assets/apple-touch-icon.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './assets/logo-sdis82.svg',
+  './assets/sac-o2-badge.svg',
   './js/data/constantes.js',
   './js/data/referentiel.js',
   './js/data/inventaire-vsav.js',
