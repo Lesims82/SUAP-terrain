@@ -22,9 +22,25 @@ window.SUAP = window.SUAP || {};
     query: '',
     category: 'all',
     activeProtocolId: null,
+    navStack: [],
     hasPushedHistory: false,
     checkedSteps: loadCheckedSteps(),
   };
+
+  function linkifyText(str) {
+    const escaped = escapeHtml(str);
+    return escaped.replace(
+      /\[(?:Fiche\s*)?(\d{2})(?:\s*(?:[-–·]\s*)?([^\]]*))?\]/gi,
+      (match, num, extra) => {
+        const targetId = `logi-${num}`;
+        const exists = window.SUAP.PROTOCOLS.some((p) => p.id === targetId);
+        if (!exists) return match;
+        const cleanExtra = (extra || '').trim();
+        const label = cleanExtra ? `Fiche ${num} · ${cleanExtra}` : `Fiche ${num}`;
+        return `<button type="button" class="inline-fiche-link" data-jump-protocol="${targetId}">${label} ↗</button>`;
+      }
+    );
+  }
 
   function normalize(str) {
     return (str || '')
@@ -225,9 +241,14 @@ window.SUAP = window.SUAP || {};
     return map[protocolId] || null;
   }
 
-  function openProtocol(protocolId, fromJump) {
+  function openProtocol(protocolId, fromJump, fromBack) {
     const protocol = window.SUAP.PROTOCOLS.find((p) => p.id === protocolId);
     if (!protocol) return;
+    if (fromJump && !fromBack && state.activeProtocolId && state.activeProtocolId !== protocolId) {
+      state.navStack.push(state.activeProtocolId);
+    } else if (!fromJump) {
+      state.navStack = [];
+    }
     if (!state.activeProtocolId && !fromJump) {
       try {
         history.pushState({ suapModal: protocolId }, '');
@@ -242,6 +263,7 @@ window.SUAP = window.SUAP || {};
   function closeModal(fromPopState) {
     if (!state.activeProtocolId) return;
     state.activeProtocolId = null;
+    state.navStack = [];
     document.body.style.overflow = '';
     const modalRoot = document.getElementById('modal-root');
     if (modalRoot) modalRoot.innerHTML = '';
@@ -270,6 +292,9 @@ window.SUAP = window.SUAP || {};
       (k) => k.startsWith(p.id + ':') && state.checkedSteps[k]
     );
 
+    const prevId = state.navStack.length ? state.navStack[state.navStack.length - 1] : null;
+    const prevProto = prevId ? window.SUAP.PROTOCOLS.find((item) => item.id === prevId) : null;
+
     modalRoot.innerHTML = `
       <div class="modal-overlay" id="protocol-overlay">
         <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-protocol-title">
@@ -295,9 +320,16 @@ window.SUAP = window.SUAP || {};
           <div class="modal-body">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               ${
-                p.id !== 'logi-00'
+                prevProto
+                  ? `<button class="btn btn-blue" id="modal-back-btn" style="min-height:38px; padding:6px 12px; font-size:0.8rem;">
+                      ← Retour Fiche ${escapeHtml(prevProto.number)}
+                    </button>`
+                  : ''
+              }
+              ${
+                p.id !== 'logi-00' && (!prevProto || prevProto.id !== 'logi-00')
                   ? `<button class="btn btn-secondary" style="min-height:38px; padding:6px 12px; font-size:0.8rem;" data-jump-protocol="logi-00">
-                      ← Retour Fiche 00 (Processus général)
+                      ← Fiche 00 (Général)
                     </button>`
                   : ''
               }
@@ -368,10 +400,10 @@ window.SUAP = window.SUAP || {};
                       const key = `${p.id}:${sIdx}:${lIdx}`;
                       const done = !!state.checkedSteps[key];
                       return `
-                        <button class="step-check-btn ${done ? 'done' : ''}" data-check-key="${key}">
+                        <div class="step-check-btn ${done ? 'done' : ''}" role="checkbox" aria-checked="${done ? 'true' : 'false'}" tabindex="0" data-check-key="${key}">
                           <span class="check-box">${done ? '✓' : ''}</span>
-                          <span>${escapeHtml(line)}</span>
-                        </button>
+                          <span class="step-text">${linkifyText(line)}</span>
+                        </div>
                       `;
                     })
                     .join('')}
@@ -395,7 +427,7 @@ window.SUAP = window.SUAP || {};
                             ${sc.badge ? `<span class="badge badge-pse2">${escapeHtml(sc.badge)}</span>` : ''}
                           </div>
                           <ul>
-                            ${sc.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+                            ${sc.bullets.map((b) => `<li>${linkifyText(b)}</li>`).join('')}
                           </ul>
                         </div>
                       `
@@ -411,7 +443,7 @@ window.SUAP = window.SUAP || {};
                 ? `<div class="alert-box alert-warning">
                     <h4>⚠️ Points de vigilance terrain</h4>
                     <ul>
-                      ${p.redFlags.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}
+                      ${p.redFlags.map((r) => `<li>${linkifyText(r)}</li>`).join('')}
                     </ul>
                   </div>`
                 : ''
@@ -438,9 +470,22 @@ window.SUAP = window.SUAP || {};
       if (e.target.id === 'protocol-overlay') closeModal(false);
     });
 
+    const backBtn = modalRoot.querySelector('#modal-back-btn');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        const target = state.navStack.pop();
+        if (target) {
+          openProtocol(target, true, true);
+          const bodyEl = modalRoot.querySelector('.modal-body');
+          if (bodyEl) bodyEl.scrollTop = 0;
+        }
+      });
+    }
+
     modalRoot.querySelectorAll('[data-jump-protocol]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        openProtocol(btn.getAttribute('data-jump-protocol'), true);
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openProtocol(btn.getAttribute('data-jump-protocol'), true, false);
         const bodyEl = modalRoot.querySelector('.modal-body');
         if (bodyEl) bodyEl.scrollTop = 0;
       });
@@ -466,20 +511,32 @@ window.SUAP = window.SUAP || {};
       });
     }
 
-    modalRoot.querySelectorAll('[data-check-key]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-check-key');
+    modalRoot.querySelectorAll('[data-check-key]').forEach((row) => {
+      const toggleRow = () => {
+        const key = row.getAttribute('data-check-key');
         const nextVal = !state.checkedSteps[key];
         state.checkedSteps[key] = nextVal;
         saveCheckedSteps();
-        // Update in-place without losing modal scroll position
-        btn.classList.toggle('done', nextVal);
-        const box = btn.querySelector('.check-box');
+        row.classList.toggle('done', nextVal);
+        row.setAttribute('aria-checked', nextVal ? 'true' : 'false');
+        const box = row.querySelector('.check-box');
         if (box) box.textContent = nextVal ? '✓' : '';
         const anyChecked = Object.keys(state.checkedSteps).some(
           (k) => k.startsWith(p.id + ':') && state.checkedSteps[k]
         );
         if (resetChecks) resetChecks.style.display = anyChecked ? 'inline-flex' : 'none';
+      };
+
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-jump-protocol]')) return;
+        toggleRow();
+      });
+      row.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          if (e.target.closest('[data-jump-protocol]')) return;
+          e.preventDefault();
+          toggleRow();
+        }
       });
     });
   }
