@@ -1,11 +1,29 @@
 window.SUAP = window.SUAP || {};
 
 (function () {
+  const CHECKS_STORAGE_KEY = 'suap_terrain_checks_v1';
+
+  function loadCheckedSteps() {
+    try {
+      const raw = localStorage.getItem(CHECKS_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveCheckedSteps() {
+    try {
+      localStorage.setItem(CHECKS_STORAGE_KEY, JSON.stringify(state.checkedSteps));
+    } catch (_) {}
+  }
+
   const state = {
     query: '',
     category: 'all',
     activeProtocolId: null,
-    checkedSteps: {}, // { 'logi-05:0:1': true }
+    hasPushedHistory: false,
+    checkedSteps: loadCheckedSteps(),
   };
 
   function normalize(str) {
@@ -207,18 +225,41 @@ window.SUAP = window.SUAP || {};
     return map[protocolId] || null;
   }
 
-  function openProtocol(protocolId) {
+  function openProtocol(protocolId, fromJump) {
     const protocol = window.SUAP.PROTOCOLS.find((p) => p.id === protocolId);
     if (!protocol) return;
+    if (!state.activeProtocolId && !fromJump) {
+      try {
+        history.pushState({ suapModal: protocolId }, '');
+        state.hasPushedHistory = true;
+      } catch (_) {}
+    }
     state.activeProtocolId = protocolId;
+    document.body.style.overflow = 'hidden';
     renderModal(protocol);
   }
 
-  function closeModal() {
+  function closeModal(fromPopState) {
+    if (!state.activeProtocolId) return;
     state.activeProtocolId = null;
+    document.body.style.overflow = '';
     const modalRoot = document.getElementById('modal-root');
     if (modalRoot) modalRoot.innerHTML = '';
+    if (!fromPopState && state.hasPushedHistory) {
+      state.hasPushedHistory = false;
+      try {
+        history.back();
+      } catch (_) {}
+    } else {
+      state.hasPushedHistory = false;
+    }
   }
+
+  window.addEventListener('popstate', () => {
+    if (state.activeProtocolId) {
+      closeModal(true);
+    }
+  });
 
   function renderModal(p) {
     const modalRoot = document.getElementById('modal-root');
@@ -252,22 +293,18 @@ window.SUAP = window.SUAP || {};
           </div>
 
           <div class="modal-body">
-            ${
-              p.id !== 'logi-00'
-                ? `<div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="btn btn-secondary" style="min-height:38px; padding:6px 12px; font-size:0.8rem;" data-jump-protocol="logi-00">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${
+                p.id !== 'logi-00'
+                  ? `<button class="btn btn-secondary" style="min-height:38px; padding:6px 12px; font-size:0.8rem;" data-jump-protocol="logi-00">
                       ← Retour Fiche 00 (Processus général)
-                    </button>
-                    ${
-                      hasChecked
-                        ? `<button class="btn btn-secondary" id="reset-checks-btn" style="min-height:38px; padding:6px 12px; font-size:0.8rem;">
-                             Réinitialiser coches
-                           </button>`
-                        : ''
-                    }
-                   </div>`
-                : ''
-            }
+                    </button>`
+                  : ''
+              }
+              <button class="btn btn-secondary" id="reset-checks-btn" style="min-height:38px; padding:6px 12px; font-size:0.8rem; display:${hasChecked ? 'inline-flex' : 'none'};">
+                ↺ Réinitialiser coches
+              </button>
+            </div>
 
             ${
               shortcut
@@ -396,14 +433,14 @@ window.SUAP = window.SUAP || {};
     `;
 
     // Bind modal events
-    modalRoot.querySelector('#modal-close-btn').addEventListener('click', closeModal);
+    modalRoot.querySelector('#modal-close-btn').addEventListener('click', () => closeModal(false));
     modalRoot.querySelector('#protocol-overlay').addEventListener('click', (e) => {
-      if (e.target.id === 'protocol-overlay') closeModal();
+      if (e.target.id === 'protocol-overlay') closeModal(false);
     });
 
     modalRoot.querySelectorAll('[data-jump-protocol]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        openProtocol(btn.getAttribute('data-jump-protocol'));
+        openProtocol(btn.getAttribute('data-jump-protocol'), true);
         const bodyEl = modalRoot.querySelector('.modal-body');
         if (bodyEl) bodyEl.scrollTop = 0;
       });
@@ -413,7 +450,7 @@ window.SUAP = window.SUAP || {};
     if (shortcutBtn) {
       shortcutBtn.addEventListener('click', () => {
         const toolId = shortcutBtn.getAttribute('data-tool');
-        closeModal();
+        closeModal(false);
         window.SUAP.App.switchTab('outils', toolId);
       });
     }
@@ -424,6 +461,7 @@ window.SUAP = window.SUAP || {};
         Object.keys(state.checkedSteps).forEach((k) => {
           if (k.startsWith(p.id + ':')) delete state.checkedSteps[k];
         });
+        saveCheckedSteps();
         renderModal(p);
       });
     }
@@ -431,8 +469,17 @@ window.SUAP = window.SUAP || {};
     modalRoot.querySelectorAll('[data-check-key]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-check-key');
-        state.checkedSteps[key] = !state.checkedSteps[key];
-        renderModal(p);
+        const nextVal = !state.checkedSteps[key];
+        state.checkedSteps[key] = nextVal;
+        saveCheckedSteps();
+        // Update in-place without losing modal scroll position
+        btn.classList.toggle('done', nextVal);
+        const box = btn.querySelector('.check-box');
+        if (box) box.textContent = nextVal ? '✓' : '';
+        const anyChecked = Object.keys(state.checkedSteps).some(
+          (k) => k.startsWith(p.id + ':') && state.checkedSteps[k]
+        );
+        if (resetChecks) resetChecks.style.display = anyChecked ? 'inline-flex' : 'none';
       });
     });
   }

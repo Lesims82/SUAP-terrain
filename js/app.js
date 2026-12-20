@@ -63,7 +63,7 @@ window.SUAP = window.SUAP || {};
     if (activeTab === 'fiches') window.SUAP.FichesModule.render(main);
     else if (activeTab === 'outils') window.SUAP.OutilsModule.render(main);
     else if (activeTab === 'bilan') window.SUAP.BilanModule.render(main);
-    else if (activeTab === 'sdis') window.SUAP.SdisModule.render(main);
+    else if (activeTab === 'centre') window.SUAP.CentreModule.render(main);
   }
 
   function registerServiceWorker() {

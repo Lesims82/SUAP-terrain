@@ -1,4 +1,5 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v4';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v5';
+const NETWORK_TIMEOUT_MS = 2000;
 
 const ASSETS = [
   './',
@@ -11,10 +12,11 @@ const ASSETS = [
   './assets/icon-512.png',
   './js/data/constantes.js',
   './js/data/referentiel.js',
+  './js/data/inventaire-vsav.js',
   './js/modules/fiches.js',
   './js/modules/outils.js',
   './js/modules/bilan.js',
-  './js/modules/sdis.js',
+  './js/modules/centre.js',
   './js/app.js',
 ];
 
@@ -35,12 +37,31 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-First with instant offline Cache fallback:
-// Online = always gets the latest update immediately; Offline/Airplane = works 100% from cache.
+// Network-First with 2s anti-slow-network timeout + instant offline cache fallback
+function fetchWithTimeout(request, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = setTimeout(() => {
+      if (controller) controller.abort();
+      reject(new Error('Network timeout'));
+    }, timeoutMs);
+
+    fetch(request, controller ? { signal: controller.signal } : undefined)
+      .then((response) => {
+        clearTimeout(timer);
+        resolve(response);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetchWithTimeout(event.request, NETWORK_TIMEOUT_MS)
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const clone = response.clone();

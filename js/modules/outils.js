@@ -10,21 +10,37 @@ window.SUAP = window.SUAP || {};
     { id: 'normes', label: 'Normes Âge' },
   ];
 
+  const CPR_STORAGE_KEY = 'suap_terrain_cpr_v1';
+
+  function loadCprSaved() {
+    try {
+      const raw = localStorage.getItem(CPR_STORAGE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const savedCpr = loadCprSaved();
+
   const state = {
     activeTool: 'cpr',
     // CPR state
     cprRunning: false,
-    cprBpm: 110,
-    cprMode: '30:2',
+    cprBpm: (savedCpr && Number(savedCpr.cprBpm)) || 110,
+    cprMode: (savedCpr && savedCpr.cprMode) || '30:2',
     cprSound: true,
     cprStartTime: null,
-    cprElapsedSec: 0,
+    cprElapsedSec: (savedCpr && Number(savedCpr.cprElapsedSec)) || 0,
     cprBeatCount: 0,
-    cprShocks: 0,
-    cprEvents: [],
+    cprShocks: (savedCpr && Number(savedCpr.cprShocks)) || 0,
+    cprEvents: (savedCpr && Array.isArray(savedCpr.cprEvents) ? savedCpr.cprEvents : []),
+    cprLastRelayMark: 0,
     cprBeatTimer: null,
     cprClockTimer: null,
     audioCtx: null,
+    wakeLock: null,
     // Glasgow & EVDA
     evda: 'E',
     gcsPed: false,
@@ -41,6 +57,47 @@ window.SUAP = window.SUAP || {};
     wallaceSelected: {},
     wallaceExtraPalms: 0,
   };
+
+  function saveCprState() {
+    try {
+      localStorage.setItem(
+        CPR_STORAGE_KEY,
+        JSON.stringify({
+          cprBpm: state.cprBpm,
+          cprMode: state.cprMode,
+          cprElapsedSec: state.cprElapsedSec,
+          cprShocks: state.cprShocks,
+          cprEvents: state.cprEvents,
+        })
+      );
+    } catch (_) {}
+  }
+
+  async function acquireWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !state.wakeLock) {
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        state.wakeLock.addEventListener('release', () => {
+          state.wakeLock = null;
+        });
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (state.wakeLock) {
+        state.wakeLock.release();
+        state.wakeLock = null;
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.cprRunning) {
+      acquireWakeLock();
+    }
+  });
 
   function nowTimeStr() {
     const d = new Date();
@@ -89,9 +146,11 @@ window.SUAP = window.SUAP || {};
   function startCpr(container) {
     stopCprTimers();
     state.cprRunning = true;
-    if (!state.cprStartTime) {
-      state.cprStartTime = Date.now() - state.cprElapsedSec * 1000;
+    acquireWakeLock();
+    if (!state.cprStartTime && state.cprElapsedSec === 0) {
+      state.cprStartTime = Date.now();
       state.cprEvents.unshift(`${nowTimeStr()} — Début RCP (${state.cprMode})`);
+      saveCprState();
     } else {
       state.cprStartTime = Date.now() - state.cprElapsedSec * 1000;
     }
@@ -121,7 +180,9 @@ window.SUAP = window.SUAP || {};
     state.cprBeatTimer = setInterval(tickBeat, intervalMs);
 
     state.cprClockTimer = setInterval(() => {
-      state.cprElapsedSec = Math.floor((Date.now() - state.cprStartTime) / 1000);
+      const nextSec = Math.floor((Date.now() - state.cprStartTime) / 1000);
+      if (nextSec === state.cprElapsedSec) return;
+      state.cprElapsedSec = nextSec;
       const elapsedEl = document.getElementById('cpr-elapsed');
       const relayEl = document.getElementById('cpr-relay');
       const rem = 120 - (state.cprElapsedSec % 120);
@@ -129,11 +190,19 @@ window.SUAP = window.SUAP || {};
       if (relayEl) {
         relayEl.textContent = formatMMSS(rem === 120 && state.cprElapsedSec > 0 ? 0 : rem);
       }
-      if (state.cprElapsedSec > 0 && state.cprElapsedSec % 120 === 0) {
+      const relayMark = Math.floor(state.cprElapsedSec / 120);
+      if (relayMark > state.cprLastRelayMark) {
+        state.cprLastRelayMark = relayMark;
         playBeep(1320, 350);
-        window.SUAP.App.showToast('⏱️ 2 MINUTES — Analyse DAE / Relais masseur !');
+        if (navigator.vibrate) {
+          try {
+            navigator.vibrate([120, 80, 120]);
+          } catch (_) {}
+        }
+        window.SUAP.App.showToast(`⏱️ ${relayMark * 2} MIN — Analyse DAE / Relais masseur !`);
       }
-    }, 500);
+      if (state.cprElapsedSec % 5 === 0) saveCprState();
+    }, 250);
 
     render(container);
   }
@@ -141,17 +210,22 @@ window.SUAP = window.SUAP || {};
   function pauseCpr(container) {
     state.cprRunning = false;
     stopCprTimers();
+    releaseWakeLock();
+    saveCprState();
     render(container);
   }
 
   function resetCpr(container) {
     state.cprRunning = false;
     stopCprTimers();
+    releaseWakeLock();
     state.cprStartTime = null;
     state.cprElapsedSec = 0;
     state.cprBeatCount = 0;
     state.cprShocks = 0;
     state.cprEvents = [];
+    state.cprLastRelayMark = 0;
+    saveCprState();
     render(container);
   }
 
@@ -319,9 +393,11 @@ window.SUAP = window.SUAP || {};
           state.cprEvents.unshift(`${t} — 💊 Administration Naloxone nasale (renouvelable / 3 min)`);
         } else if (type === 'rosc') {
           state.cprEvents.unshift(`${t} — ❤️ Signes de récupération (garder sur le dos, surveillance continue)`);
+          saveCprState();
           pauseCpr(rootContainer);
           return;
         }
+        saveCprState();
         render(rootContainer);
       });
     });
@@ -600,6 +676,9 @@ window.SUAP = window.SUAP || {};
       if (banner) banner.className = `score-banner ${t}`;
       if (sub) sub.textContent = `Total brut : ${mR} min (${rL} L) · Utile : ${tLU} L`;
       if (dur) dur.textContent = dStr;
+      body.querySelectorAll('[data-o2-preset]').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.getAttribute('data-o2-preset')) === state.o2Flow);
+      });
     }
 
     body.querySelector('#o2-vol').addEventListener('change', (e) => {
@@ -611,8 +690,11 @@ window.SUAP = window.SUAP || {};
       updateO2Result();
     });
     body.querySelector('#o2-flow').addEventListener('input', (e) => {
-      state.o2Flow = Math.max(1, Number(e.target.value) || 1);
-      updateO2Result();
+      const val = Number(e.target.value);
+      if (val > 0) {
+        state.o2Flow = Math.min(30, val);
+        updateO2Result();
+      }
     });
     body.querySelectorAll('[data-o2-preset]').forEach((b) =>
       b.addEventListener('click', () => {

@@ -32,8 +32,8 @@ Application terrain mobile-first **100 % hors-ligne** (PWA zéro-dépendance) co
 3. **Bilan VSAV (Anonyme / RGPD)**
    - Saisie rapide OPQRST, MHTAF, constantes horodatées, gestes effectués et génération automatique de la synthèse prête à transmettre au **CTA-CODIS / SAMU**.
 
-4. **Mon SDIS**
-   - Espace éditable pour ajouter tes protocoles locaux, notes opérationnelles et check-lists, avec sauvegarde / import JSON.
+4. **Mon Centre — Inventaire VSAV**
+   - Vérification complète du VSAV par emplacement / coffre (`☐ À vérifier` → `✅ OK` → `⚠️ Anomalie / HS`), barre de progression, recherche instantanée, rapport d'anomalies copiable en 1 clic et sauvegarde / import JSON.
 
 ---
 

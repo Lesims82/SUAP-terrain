@@ -54,6 +54,60 @@ window.SUAP = window.SUAP || {};
   }
 
   let bilan = loadBilan();
+  let surveillanceTicker = null;
+  let alertedForTs = null;
+
+  function formatMMSS(sec) {
+    const safe = Math.max(0, sec);
+    const m = Math.floor(safe / 60);
+    const s = safe % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function startSurveillanceTicker() {
+    if (surveillanceTicker) return;
+    surveillanceTicker = setInterval(() => {
+      const btnClock = document.getElementById('add-vitals-clock');
+      if (btnClock) btnClock.textContent = currentHHMM();
+
+      const banner = document.getElementById('surv-countdown-banner');
+      const textEl = document.getElementById('surv-countdown-text');
+      if (!bilan.lastBilanTs) {
+        if (banner) banner.style.display = 'none';
+        return;
+      }
+
+      const periodSec = Number(bilan.surveillanceMode || 10) * 60;
+      const elapsedSec = Math.floor((Date.now() - bilan.lastBilanTs) / 1000);
+      const remainingSec = periodSec - elapsedSec;
+
+      if (banner) banner.style.display = 'flex';
+      if (remainingSec <= 0) {
+        if (banner) banner.className = 'alert-box alert-danger';
+        if (textEl) {
+          textEl.innerHTML = `<strong>⚠️ Bilan de surveillance (Fiche 14) à renouveler maintenant !</strong> (+${formatMMSS(-remainingSec)})`;
+        }
+        if (alertedForTs !== bilan.lastBilanTs) {
+          alertedForTs = bilan.lastBilanTs;
+          window.SUAP.App.showToast(`⏱️ Surveillance (${bilan.surveillanceMode} min) : reprendre les constantes !`);
+          if (navigator.vibrate) {
+            try {
+              navigator.vibrate([120, 80, 120]);
+            } catch (_) {}
+          }
+        }
+      } else {
+        if (banner) {
+          banner.className = remainingSec <= 60 ? 'alert-box alert-warning' : 'alert-box alert-info';
+        }
+        if (textEl) {
+          textEl.innerHTML = `⏱️ Prochain bilan de surveillance (/${escapeHtml(bilan.surveillanceMode)} min) dans <strong>${formatMMSS(remainingSec)}</strong>`;
+        }
+      }
+    }, 1000);
+  }
+
+  startSurveillanceTicker();
 
   function save() {
     try {
@@ -238,32 +292,39 @@ window.SUAP = window.SUAP || {};
           </div>
         </div>
 
+        <div id="surv-countdown-banner" class="alert-box alert-info" style="display:${bilan.lastBilanTs ? 'flex' : 'none'}; align-items:center; justify-content:space-between; gap:8px;">
+          <span id="surv-countdown-text" style="font-size:0.82rem;">⏱️ Minuteur de surveillance actif (/${escapeHtml(bilan.surveillanceMode)} min)</span>
+        </div>
+
         <button id="add-vitals-btn" class="btn btn-primary btn-block">
-          ⏱️ Horodater et enregistrer ces constantes (${currentHHMM()})
+          ⏱️ Horodater et enregistrer ces constantes (<span id="add-vitals-clock">${currentHHMM()}</span>)
         </button>
 
         ${
           bilan.constantes.length
             ? `<div style="display:flex; flex-direction:column; gap:6px;">
                 ${bilan.constantes
-                  .map(
-                    (c, idx) => `
+                  .map((c, idx) => {
+                    const parts = [];
+                    if (c.evda) parts.push(`EVDA:${escapeHtml(c.evda)}`);
+                    if (c.gcs) parts.push(`GCS:${escapeHtml(c.gcs)}`);
+                    if (c.fr) parts.push(`FR:${escapeHtml(c.fr)}`);
+                    if (c.spo2) parts.push(`SpO₂:${escapeHtml(c.spo2)}%${c.o2 ? ` (O₂ ${escapeHtml(c.o2)}L)` : ''}`);
+                    if (c.fc) parts.push(`FC:${escapeHtml(c.fc)}`);
+                    if (c.pa) parts.push(`PA:${escapeHtml(c.pa)}`);
+                    if (c.trc) parts.push(`TRC:${escapeHtml(c.trc)}`);
+                    if (c.glyc) parts.push(`Glyc:${escapeHtml(c.glyc)}g/L`);
+                    if (c.temp) parts.push(`T°:${escapeHtml(c.temp)}°C`);
+                    if (c.evs) parts.push(`EVS:${escapeHtml(c.evs)}/10`);
+                    return `
                   <div class="subcard" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
                     <div style="font-size:0.8rem;">
-                      <strong>[${escapeHtml(c.time)}]</strong>
-                      EVDA:${escapeHtml(c.evda)} · GCS:${escapeHtml(c.gcs)} ·
-                      ${c.fr ? `FR:${escapeHtml(c.fr)} · ` : ''}
-                      ${c.spo2 ? `SpO₂:${escapeHtml(c.spo2)}%${c.o2 ? ` (O₂ ${escapeHtml(c.o2)}L)` : ''} · ` : ''}
-                      ${c.fc ? `FC:${escapeHtml(c.fc)} · ` : ''}
-                      ${c.pa ? `PA:${escapeHtml(c.pa)} · ` : ''}
-                      ${c.glyc ? `Glyc:${escapeHtml(c.glyc)}g/L · ` : ''}
-                      ${c.temp ? `T°:${escapeHtml(c.temp)}°C · ` : ''}
-                      ${c.evs ? `EVS:${escapeHtml(c.evs)}/10` : ''}
+                      <strong>[${escapeHtml(c.time)}]</strong> ${parts.join(' · ')}
                     </div>
                     <button class="icon-btn" style="min-width:34px; height:34px;" data-del-vital="${idx}" aria-label="Supprimer">✕</button>
                   </div>
-                `
-                  )
+                `;
+                  })
                   .join('')}
               </div>`
             : ''
@@ -324,33 +385,40 @@ window.SUAP = window.SUAP || {};
       </section>
     `;
 
-    // Bind text fields without losing focus
+    // Bind fields (both input & change so <select> is 100% reliable on iOS Safari)
     container.querySelectorAll('[data-bilan]').forEach((el) => {
-      el.addEventListener('input', (e) => {
+      const handler = (e) => {
         bilan[el.getAttribute('data-bilan')] = e.target.value;
         save();
         updatePreview(container);
-      });
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
     });
 
     container.querySelectorAll('[data-mhtaf]').forEach((el) => {
-      el.addEventListener('input', (e) => {
+      const handler = (e) => {
         bilan.mhtaf[el.getAttribute('data-mhtaf')] = e.target.value;
         save();
         updatePreview(container);
-      });
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
     });
 
     container.querySelectorAll('[data-vital]').forEach((el) => {
-      el.addEventListener('input', (e) => {
+      const handler = (e) => {
         bilan.draftVitals[el.getAttribute('data-vital')] = e.target.value;
         save();
-      });
+      };
+      el.addEventListener('input', handler);
+      el.addEventListener('change', handler);
     });
 
     container.querySelectorAll('[data-surv]').forEach((btn) => {
       btn.addEventListener('click', () => {
         bilan.surveillanceMode = btn.getAttribute('data-surv');
+        alertedForTs = null;
         save();
         render(container);
       });
@@ -362,8 +430,9 @@ window.SUAP = window.SUAP || {};
         ...bilan.draftVitals,
       });
       bilan.lastBilanTs = Date.now();
+      alertedForTs = null;
       save();
-      window.SUAP.App.showToast(`Constantes enregistrées à ${currentHHMM()}`);
+      window.SUAP.App.showToast(`Constantes enregistrées à ${currentHHMM()} · Rappel dans ${bilan.surveillanceMode} min`);
       render(container);
     });
 
