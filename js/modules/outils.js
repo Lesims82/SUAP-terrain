@@ -2,12 +2,12 @@ window.SUAP = window.SUAP || {};
 
 (function () {
   const TOOLS = [
+    { id: 'normes', label: 'Normes Âge' },
     { id: 'cpr', label: 'Métronome RCP' },
     { id: 'glasgow', label: 'EVDA / Glasgow' },
     { id: 'o2', label: 'Autonomie O₂' },
     { id: 'malinas', label: 'Malinas' },
     { id: 'wallace', label: 'Wallace (Brûlure)' },
-    { id: 'normes', label: 'Normes Âge' },
   ];
 
   const CPR_STORAGE_KEY = 'suap_terrain_cpr_v1';
@@ -25,7 +25,7 @@ window.SUAP = window.SUAP || {};
   const savedCpr = loadCprSaved();
 
   const state = {
-    activeTool: 'cpr',
+    activeTool: 'normes',
     // CPR state
     cprRunning: false,
     cprBpm: (savedCpr && Number(savedCpr.cprBpm)) || 110,
