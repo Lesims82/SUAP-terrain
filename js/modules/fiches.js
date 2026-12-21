@@ -25,7 +25,18 @@ window.SUAP = window.SUAP || {};
     navStack: [],
     hasPushedHistory: false,
     checkedSteps: loadCheckedSteps(),
+    dropdownOpen: false,
+    selectedIndex: -1,
+    lastSuggestions: [],
   };
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function linkifyText(str) {
     const escaped = escapeHtml(str);
@@ -42,48 +53,9 @@ window.SUAP = window.SUAP || {};
     );
   }
 
-  function normalize(str) {
-    return (str || '')
-      .toString()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function filterProtocols() {
-    const q = normalize(state.query.trim());
-    return window.SUAP.PROTOCOLS.filter((p) => {
-      if (state.category !== 'all' && p.category !== state.category) return false;
-      if (!q) return true;
-      const haystack = normalize(
-        [
-          p.code,
-          p.title,
-          p.shortTitle,
-          p.summary,
-          ...(p.keywords || []),
-          ...(p.steps || []).flatMap((s) => [s.title, ...s.details]),
-          ...(p.subCards || []).flatMap((c) => [c.title, ...c.bullets]),
-        ].join(' ')
-      );
-      return q.split(/\s+/).every((word) => haystack.includes(word));
-    });
-  }
-
   function render(container) {
-    const quickItems = window.SUAP.PROTOCOLS.filter((p) => p.quickAccess);
-    const filtered = filterProtocols();
-
     container.innerHTML = `
-      <div class="search-wrap">
+      <div class="search-wrap" id="global-search-wrap">
         <span class="search-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
@@ -94,152 +66,383 @@ window.SUAP = window.SUAP || {};
           id="protocol-search"
           class="search-input"
           type="search"
-          placeholder="Rechercher : ACR, garrot, O2, AVC, Naloxone, NOVI, Fiche 07..."
+          placeholder="Recherche intelligente : symptôme, geste, outil, matériel VSAV..."
           value="${escapeHtml(state.query)}"
           autocomplete="off"
+          aria-autocomplete="list"
+          aria-controls="autocomplete-dropdown"
+          aria-expanded="false"
         />
-        ${
-          state.query
-            ? `<button id="search-clear" class="search-clear" aria-label="Effacer la recherche">✕</button>`
-            : ''
-        }
+        <button id="search-clear" class="search-clear" aria-label="Effacer la recherche" style="display:${state.query ? 'grid' : 'none'};">✕</button>
+        <div id="autocomplete-dropdown" class="ac-dropdown" role="listbox" style="display:none;"></div>
       </div>
 
-      ${
-        !state.query
-          ? `
-        <section>
-          <div class="section-label">
-            <span>Accès rapide terrain (2 clics)</span>
-            <span>Édition juillet 2026</span>
-          </div>
-          <div class="quick-grid">
-            ${quickItems
-              .map(
-                (p) => `
-              <button class="quick-btn ${p.urgency}" data-open-protocol="${p.id}">
-                <span class="quick-code">Fiche ${p.number}</span>
-                <span class="quick-title">${escapeHtml(p.shortTitle.replace(/^\d+\s*·\s*/, ''))}</span>
-              </button>
-            `
-              )
-              .join('')}
-          </div>
-          <button class="quick-btn standard" style="width:100%; margin-top:8px; flex-direction:row; align-items:center; justify-content:space-between; padding:10px 14px;" data-open-tool="normes">
-            <div>
-              <span class="quick-code">OUTILS · CONSTANTES</span>
-              <div class="quick-title">👶 Normes Âge (FR, FC, PAS, RCP)</div>
-            </div>
-            <span style="font-weight:800; font-size:0.9rem; color:var(--green);">Ouvrir →</span>
-          </button>
-        </section>
-      `
-          : ''
-      }
-
-      <div class="chips-row" role="tablist" aria-label="Catégories">
-        ${window.SUAP.CATEGORIES.map(
-          (cat) => `
-          <button class="chip ${state.category === cat.id ? 'active' : ''}" data-category="${cat.id}">
-            ${escapeHtml(cat.label)}
-          </button>
-        `
-        ).join('')}
-      </div>
-
-      <section>
-        <div class="section-label">
-          <span>Fiches réflexes DGSCGC</span>
-          <span>${filtered.length} fiche${filtered.length > 1 ? 's' : ''}</span>
-        </div>
-
-        ${
-          filtered.length === 0
-            ? `<div class="card" style="text-align:center; padding: 28px 16px;">
-                 <p style="margin:0 0 8px; font-weight:700;">Aucune fiche ne correspond à « ${escapeHtml(state.query)} »</p>
-                 <button class="btn btn-secondary" id="reset-search-btn">Afficher toutes les fiches réflexes</button>
-               </div>`
-            : `<div class="protocol-list">
-                ${filtered
-                  .map(
-                    (p) => `
-                  <button class="protocol-card ${p.urgency}" data-open-protocol="${p.id}">
-                    <div class="protocol-top">
-                      <span class="protocol-code">${escapeHtml(p.code)}</span>
-                      <div class="badges-row">
-                        ${(p.levels || [])
-                          .map(
-                            (lvl) =>
-                              `<span class="badge ${lvl === 'PSE1' ? 'badge-pse1' : 'badge-pse2'}">${escapeHtml(lvl)}</span>`
-                          )
-                          .join('')}
-                        ${(p.regards || [])
-                          .slice(0, 2)
-                          .map((r) => `<span class="badge badge-regard">${escapeHtml(r)}</span>`)
-                          .join('')}
-                      </div>
-                    </div>
-                    <h2 class="protocol-title">${escapeHtml(p.title)}</h2>
-                    <p class="protocol-summary">${escapeHtml(p.summary)}</p>
-                  </button>
-                `
-                  )
-                  .join('')}
-              </div>`
-        }
-      </section>
+      <div id="fiches-content" style="display:flex; flex-direction:column; gap:14px;"></div>
     `;
 
-    // Bind events
+    const searchWrap = container.querySelector('#global-search-wrap');
     const searchInput = container.querySelector('#protocol-search');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        state.query = e.target.value;
-        const pos = e.target.selectionStart;
-        render(container);
-        const nextInput = container.querySelector('#protocol-search');
-        if (nextInput) {
-          nextInput.focus();
-          nextInput.setSelectionRange(pos, pos);
-        }
-      });
-    }
-
     const clearBtn = container.querySelector('#search-clear');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        state.query = '';
-        render(container);
+    const dropdown = container.querySelector('#autocomplete-dropdown');
+    const contentEl = container.querySelector('#fiches-content');
+
+    function closeDropdown() {
+      state.dropdownOpen = false;
+      state.selectedIndex = -1;
+      dropdown.style.display = 'none';
+      searchInput.setAttribute('aria-expanded', 'false');
+    }
+
+    function executeSuggestion(item) {
+      if (!item) return;
+      if (state.query.trim().length >= 2) {
+        window.SUAP.SearchEngine.addToHistory(state.query.trim());
+      } else if (item.title) {
+        window.SUAP.SearchEngine.addToHistory(item.title.split('(')[0].trim());
+      }
+      closeDropdown();
+
+      if (item.type === 'fiche') {
+        openProtocol(item.protocolId);
+      } else if (item.type === 'subcard') {
+        openProtocol(item.protocolId, false, false, item.subCardIndex);
+      } else if (item.type === 'tool') {
+        window.SUAP.App.switchTab('outils', item.toolId);
+      } else if (item.type === 'materiel') {
+        window.SUAP.App.switchTab('centre', { invId: item.invId, query: item.itemQuery });
+      }
+    }
+
+    function renderDropdown() {
+      const SE = window.SUAP.SearchEngine;
+      const q = state.query.trim();
+
+      if (!state.dropdownOpen) {
+        dropdown.style.display = 'none';
+        searchInput.setAttribute('aria-expanded', 'false');
+        return;
+      }
+
+      searchInput.setAttribute('aria-expanded', 'true');
+      dropdown.style.display = 'block';
+
+      // Champ vide : recherches récentes + suggestions rapides
+      if (!q) {
+        state.lastSuggestions = [];
+        state.selectedIndex = -1;
+        const history = SE.getHistory();
+        dropdown.innerHTML = `
+          ${
+            history.length
+              ? `<div class="ac-group">
+                   <div class="ac-section-title">
+                     <span>🕒 Recherches récentes</span>
+                     <button type="button" id="ac-clear-history" class="ac-link-btn">Effacer</button>
+                   </div>
+                   <div class="ac-pills">
+                     ${history
+                       .map(
+                         (h) =>
+                           `<button type="button" class="ac-pill" data-ac-fill="${escapeHtml(h)}">${escapeHtml(h)}</button>`
+                       )
+                       .join('')}
+                   </div>
+                 </div>`
+              : ''
+          }
+          <div class="ac-group">
+            <div class="ac-section-title"><span>⚡ Suggestions rapides terrain</span></div>
+            <div class="ac-pills">
+              ${SE.POPULAR_SUGGESTIONS.map(
+                (s) =>
+                  `<button type="button" class="ac-pill" data-ac-fill="${escapeHtml(s.query)}">${escapeHtml(s.label)}</button>`
+              ).join('')}
+            </div>
+          </div>
+        `;
+
+        const clrHist = dropdown.querySelector('#ac-clear-history');
+        if (clrHist) {
+          clrHist.addEventListener('click', (e) => {
+            e.preventDefault();
+            SE.clearHistory();
+            renderDropdown();
+          });
+        }
+        dropdown.querySelectorAll('[data-ac-fill]').forEach((b) => {
+          b.addEventListener('mousedown', (e) => e.preventDefault());
+          b.addEventListener('click', () => {
+            const val = b.getAttribute('data-ac-fill');
+            state.query = val;
+            searchInput.value = val;
+            clearBtn.style.display = 'grid';
+            renderDropdown();
+            renderContent();
+            searchInput.focus();
+          });
+        });
+        return;
+      }
+
+      // Suggestions intelligentes multi-sources
+      const suggestions = SE.searchAll(q, 10);
+      state.lastSuggestions = suggestions;
+      if (state.selectedIndex >= suggestions.length) {
+        state.selectedIndex = suggestions.length - 1;
+      }
+
+      if (suggestions.length === 0) {
+        dropdown.innerHTML = `
+          <div class="ac-empty">
+            Aucun résultat direct pour « <strong>${escapeHtml(q)}</strong> ». Essayez un symptôme (ex. <em>saignement, essoufflé, brûlure, bébé, guedel</em>).
+          </div>
+        `;
+        return;
+      }
+
+      const typeIcon = {
+        fiche: '📋',
+        subcard: '🎯',
+        tool: '⚡',
+        materiel: '🚑',
+      };
+
+      dropdown.innerHTML = `
+        <div class="ac-section-title" style="padding:8px 12px 4px;">
+          <span>Autocomplétion terrain (${suggestions.length})</span>
+          <span>↑↓ · Entrée</span>
+        </div>
+        <div class="ac-list">
+          ${suggestions
+            .map(
+              (item, idx) => `
+            <button
+              type="button"
+              role="option"
+              aria-selected="${state.selectedIndex === idx ? 'true' : 'false'}"
+              class="ac-item ${state.selectedIndex === idx ? 'active' : ''}"
+              data-ac-idx="${idx}"
+            >
+              <span class="ac-icon" aria-hidden="true">${typeIcon[item.type] || '📋'}</span>
+              <div class="ac-body">
+                <div class="ac-top">
+                  <span class="ac-title">${SE.highlightMatch(item.title, q)}</span>
+                  <span class="badge badge-${item.badgeTone === 'danger' ? 'danger' : item.badgeTone === 'warning' ? 'pse1' : item.badgeTone === 'success' ? 'regard' : 'pse2'}">${escapeHtml(item.badge)}</span>
+                </div>
+                <div class="ac-sub">${SE.highlightMatch(item.subtitle, q)}</div>
+              </div>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+
+      dropdown.querySelectorAll('[data-ac-idx]').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-ac-idx'));
+          executeSuggestion(state.lastSuggestions[idx]);
+        });
       });
     }
 
-    const resetBtn = container.querySelector('#reset-search-btn');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        state.query = '';
-        state.category = 'all';
-        render(container);
+    function renderContent() {
+      const SE = window.SUAP.SearchEngine;
+      const quickItems = window.SUAP.PROTOCOLS.filter((p) => p.quickAccess);
+      const filtered = SE.filterProtocols(state.query, state.category);
+      const q = state.query.trim();
+
+      contentEl.innerHTML = `
+        ${
+          !q
+            ? `
+          <section>
+            <div class="section-label">
+              <span>Accès rapide terrain (2 clics)</span>
+              <span>Édition juillet 2026</span>
+            </div>
+            <div class="quick-grid">
+              ${quickItems
+                .map(
+                  (p) => `
+                <button class="quick-btn ${p.urgency}" data-open-protocol="${p.id}">
+                  <span class="quick-code">Fiche ${p.number}</span>
+                  <span class="quick-title">${escapeHtml(p.shortTitle.replace(/^\d+\s*·\s*/, ''))}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+            <button class="quick-btn standard" style="width:100%; margin-top:8px; flex-direction:row; align-items:center; justify-content:space-between; padding:10px 14px;" data-open-tool="normes">
+              <div>
+                <span class="quick-code">OUTILS · CONSTANTES</span>
+                <div class="quick-title">👶 Normes Âge (FR, FC, PAS, RCP)</div>
+              </div>
+              <span style="font-weight:800; font-size:0.9rem; color:var(--green);">Ouvrir →</span>
+            </button>
+          </section>
+        `
+            : ''
+        }
+
+        <div class="chips-row" role="tablist" aria-label="Catégories">
+          ${window.SUAP.CATEGORIES.map(
+            (cat) => `
+            <button class="chip ${state.category === cat.id ? 'active' : ''}" data-category="${cat.id}">
+              ${escapeHtml(cat.label)}
+            </button>
+          `
+          ).join('')}
+        </div>
+
+        <section>
+          <div class="section-label">
+            <span>Fiches réflexes DGSCGC</span>
+            <span>${filtered.length} fiche${filtered.length > 1 ? 's' : ''}</span>
+          </div>
+
+          ${
+            filtered.length === 0
+              ? `<div class="card" style="text-align:center; padding: 28px 16px;">
+                   <p style="margin:0 0 8px; font-weight:700;">Aucune fiche réflexe ne correspond à « ${escapeHtml(state.query)} »</p>
+                   <button class="btn btn-secondary" id="reset-search-btn">Afficher toutes les fiches réflexes</button>
+                 </div>`
+              : `<div class="protocol-list">
+                  ${filtered
+                    .map(
+                      (p) => `
+                    <button class="protocol-card ${p.urgency}" data-open-protocol="${p.id}">
+                      <div class="protocol-top">
+                        <span class="protocol-code">${escapeHtml(p.code)}</span>
+                        <div class="badges-row">
+                          ${(p.levels || [])
+                            .map(
+                              (lvl) =>
+                                `<span class="badge ${lvl === 'PSE1' ? 'badge-pse1' : 'badge-pse2'}">${escapeHtml(lvl)}</span>`
+                            )
+                            .join('')}
+                          ${(p.regards || [])
+                            .slice(0, 2)
+                            .map((r) => `<span class="badge badge-regard">${escapeHtml(r)}</span>`)
+                            .join('')}
+                        </div>
+                      </div>
+                      <h2 class="protocol-title">${q ? SE.highlightMatch(p.title, q) : escapeHtml(p.title)}</h2>
+                      <p class="protocol-summary">${q ? SE.highlightMatch(p.summary, q) : escapeHtml(p.summary)}</p>
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>`
+          }
+        </section>
+      `;
+
+      const resetBtn = contentEl.querySelector('#reset-search-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.query = '';
+          state.category = 'all';
+          searchInput.value = '';
+          clearBtn.style.display = 'none';
+          closeDropdown();
+          renderContent();
+        });
+      }
+
+      contentEl.querySelectorAll('[data-category]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.category = btn.getAttribute('data-category');
+          renderContent();
+        });
+      });
+
+      contentEl.querySelectorAll('[data-open-protocol]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.query.trim().length >= 2) {
+            SE.addToHistory(state.query.trim());
+          }
+          closeDropdown();
+          openProtocol(btn.getAttribute('data-open-protocol'));
+        });
+      });
+
+      contentEl.querySelectorAll('[data-open-tool]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeDropdown();
+          window.SUAP.App.switchTab('outils', btn.getAttribute('data-open-tool'));
+        });
       });
     }
 
-    container.querySelectorAll('[data-category]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.category = btn.getAttribute('data-category');
-        render(container);
-      });
+    // Bind search bar events (zero focus loss!)
+    searchInput.addEventListener('focus', () => {
+      state.dropdownOpen = true;
+      renderDropdown();
     });
 
-    container.querySelectorAll('[data-open-protocol]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        openProtocol(btn.getAttribute('data-open-protocol'));
-      });
+    searchInput.addEventListener('input', (e) => {
+      state.query = e.target.value;
+      state.dropdownOpen = true;
+      state.selectedIndex = -1;
+      clearBtn.style.display = state.query ? 'grid' : 'none';
+      renderDropdown();
+      renderContent();
     });
 
-    container.querySelectorAll('[data-open-tool]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        window.SUAP.App.switchTab('outils', btn.getAttribute('data-open-tool'));
-      });
+    searchInput.addEventListener('keydown', (e) => {
+      if (!state.dropdownOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        state.dropdownOpen = true;
+        renderDropdown();
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        if (!state.lastSuggestions.length) return;
+        e.preventDefault();
+        state.selectedIndex = (state.selectedIndex + 1) % state.lastSuggestions.length;
+        renderDropdown();
+      } else if (e.key === 'ArrowUp') {
+        if (!state.lastSuggestions.length) return;
+        e.preventDefault();
+        state.selectedIndex =
+          state.selectedIndex <= 0 ? state.lastSuggestions.length - 1 : state.selectedIndex - 1;
+        renderDropdown();
+      } else if (e.key === 'Enter') {
+        if (state.lastSuggestions.length > 0) {
+          e.preventDefault();
+          const idx = state.selectedIndex >= 0 ? state.selectedIndex : 0;
+          executeSuggestion(state.lastSuggestions[idx]);
+        }
+      } else if (e.key === 'Escape') {
+        closeDropdown();
+        searchInput.blur();
+      }
     });
+
+    clearBtn.addEventListener('click', () => {
+      state.query = '';
+      searchInput.value = '';
+      clearBtn.style.display = 'none';
+      state.dropdownOpen = true;
+      renderDropdown();
+      renderContent();
+      searchInput.focus();
+    });
+
+    // Close dropdown when clicking outside search wrap
+    const outsideHandler = (e) => {
+      if (!document.body.contains(searchWrap)) {
+        document.removeEventListener('click', outsideHandler);
+        return;
+      }
+      if (!searchWrap.contains(e.target)) {
+        closeDropdown();
+      }
+    };
+    document.addEventListener('click', outsideHandler);
+
+    renderContent();
   }
 
   function getToolShortcut(protocolId) {
@@ -254,7 +457,7 @@ window.SUAP = window.SUAP || {};
     return map[protocolId] || null;
   }
 
-  function openProtocol(protocolId, fromJump, fromBack) {
+  function openProtocol(protocolId, fromJump, fromBack, focusSubCardIdx) {
     const protocol = window.SUAP.PROTOCOLS.find((p) => p.id === protocolId);
     if (!protocol) return;
     if (fromJump && !fromBack && state.activeProtocolId && state.activeProtocolId !== protocolId) {
@@ -270,7 +473,7 @@ window.SUAP = window.SUAP || {};
     }
     state.activeProtocolId = protocolId;
     document.body.style.overflow = 'hidden';
-    renderModal(protocol);
+    renderModal(protocol, focusSubCardIdx);
   }
 
   function closeModal(fromPopState) {
@@ -296,7 +499,7 @@ window.SUAP = window.SUAP || {};
     }
   });
 
-  function renderModal(p) {
+  function renderModal(p, focusSubCardIdx) {
     const modalRoot = document.getElementById('modal-root');
     if (!modalRoot) return;
 
@@ -433,8 +636,8 @@ window.SUAP = window.SUAP || {};
                     <div class="subcards-grid">
                       ${p.subCards
                         .map(
-                          (sc) => `
-                        <div class="subcard ${sc.tone ? 'tone-' + sc.tone : ''}">
+                          (sc, idx) => `
+                        <div id="subcard-${idx}" class="subcard ${sc.tone ? 'tone-' + sc.tone : ''} ${focusSubCardIdx === idx ? 'flash-highlight' : ''}">
                           <div class="subcard-head">
                             <h4 class="subcard-title">${escapeHtml(sc.title)}</h4>
                             ${sc.badge ? `<span class="badge badge-pse2">${escapeHtml(sc.badge)}</span>` : ''}
@@ -552,6 +755,16 @@ window.SUAP = window.SUAP || {};
         }
       });
     });
+
+    // Si on vient d'une sous-fiche cliquée dans l'autocomplétion, scroll fluide dessus !
+    if (typeof focusSubCardIdx === 'number') {
+      const targetSub = modalRoot.querySelector(`#subcard-${focusSubCardIdx}`);
+      if (targetSub) {
+        setTimeout(() => {
+          targetSub.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      }
+    }
   }
 
   window.SUAP.FichesModule = {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v12';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v14';
 const NETWORK_TIMEOUT_MS = 2000;
 
 const ASSETS = [
@@ -15,9 +15,9 @@ const ASSETS = [
   './js/data/constantes.js',
   './js/data/referentiel.js',
   './js/data/inventaire-vsav.js',
+  './js/modules/search-engine.js',
   './js/modules/fiches.js',
   './js/modules/outils.js',
-  './js/modules/bilan.js',
   './js/modules/centre.js',
   './js/app.js',
 ];

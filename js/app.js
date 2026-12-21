@@ -51,6 +51,8 @@ window.SUAP = window.SUAP || {};
 
     if (tabId === 'outils' && subTarget) {
       window.SUAP.OutilsModule.setActiveTool(subTarget);
+    } else if (tabId === 'centre' && subTarget && typeof subTarget === 'object') {
+      window.SUAP.CentreModule.openWithSearch(subTarget.invId, subTarget.query);
     }
 
     renderActiveTab();
@@ -62,7 +64,6 @@ window.SUAP = window.SUAP || {};
     if (!main) return;
     if (activeTab === 'fiches') window.SUAP.FichesModule.render(main);
     else if (activeTab === 'outils') window.SUAP.OutilsModule.render(main);
-    else if (activeTab === 'bilan') window.SUAP.BilanModule.render(main);
     else if (activeTab === 'centre') window.SUAP.CentreModule.render(main);
   }
 

@@ -574,8 +574,8 @@ window.SUAP = window.SUAP || {};
           : ''
       }
 
-      <!-- Recherche -->
-      <div class="search-wrap">
+      <!-- Recherche + Autocomplétion multi-inventaires -->
+      <div class="search-wrap" id="vsav-search-wrap">
         <span class="search-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
@@ -586,7 +586,7 @@ window.SUAP = window.SUAP || {};
           id="vsav-search"
           class="search-input"
           type="search"
-          placeholder="Chercher un matériel (Guedel, BAVU, garrot, DASRI, T5, kit...)"
+          placeholder="Chercher un matériel dans tout le centre (Guedel, BAVU, Propaq, T5, kit...)"
           value="${escapeHtml(uiState.query)}"
           autocomplete="off"
         />
@@ -595,6 +595,7 @@ window.SUAP = window.SUAP || {};
             ? `<button id="vsav-search-clear" class="search-clear" aria-label="Effacer">✕</button>`
             : ''
         }
+        <div id="vsav-ac-dropdown" class="ac-dropdown" style="display:none;"></div>
       </div>
 
       <!-- Filtres -->
@@ -772,7 +773,66 @@ window.SUAP = window.SUAP || {};
     }
 
     const searchInput = container.querySelector('#vsav-search');
+    const vsavDropdown = container.querySelector('#vsav-ac-dropdown');
+    const renderVsavAutocomplete = (rawVal) => {
+      if (!vsavDropdown || !window.SUAP.SearchEngine) return;
+      const qVal = String(rawVal || '').trim();
+      if (qVal.length < 2) {
+        vsavDropdown.style.display = 'none';
+        return;
+      }
+      const SE = window.SUAP.SearchEngine;
+      const hits = SE.searchAll(qVal, 16)
+        .filter((r) => r.type === 'materiel')
+        .slice(0, 7);
+      if (!hits.length) {
+        vsavDropdown.style.display = 'none';
+        return;
+      }
+      vsavDropdown.style.display = 'block';
+      vsavDropdown.innerHTML = `
+        <div class="ac-section-title" style="padding:8px 12px 4px;">
+          <span>Matériel dans tout le centre (${hits.length})</span>
+        </div>
+        <div class="ac-list">
+          ${hits
+            .map(
+              (h, idx) => `
+            <button type="button" class="ac-item" data-vsav-hit="${idx}">
+              <span class="ac-icon">🚑</span>
+              <div class="ac-body">
+                <div class="ac-top">
+                  <span class="ac-title">${SE.highlightMatch(h.title, qVal)}</span>
+                  <span class="badge badge-regard">${escapeHtml(h.badge)}</span>
+                </div>
+                <div class="ac-sub">${SE.highlightMatch(h.subtitle, qVal)}</div>
+              </div>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+      vsavDropdown.querySelectorAll('[data-vsav-hit]').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', () => {
+          const hit = hits[Number(btn.getAttribute('data-vsav-hit'))];
+          if (!hit) return;
+          uiState.activeInvId = hit.invId;
+          uiState.filter = 'all';
+          uiState.query = hit.itemQuery;
+          render(container);
+        });
+      });
+    };
+
     if (searchInput) {
+      searchInput.addEventListener('focus', () => renderVsavAutocomplete(searchInput.value));
+      searchInput.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (vsavDropdown) vsavDropdown.style.display = 'none';
+        }, 150);
+      });
       searchInput.addEventListener('input', (e) => {
         uiState.query = e.target.value;
         const pos = e.target.selectionStart;
@@ -781,6 +841,11 @@ window.SUAP = window.SUAP || {};
         if (next) {
           next.focus();
           next.setSelectionRange(pos, pos);
+          const nextDrop = container.querySelector('#vsav-ac-dropdown');
+          if (nextDrop) {
+            // Re-trigger suggestions after re-render
+            next.dispatchEvent(new Event('focus'));
+          }
         }
       });
     }
@@ -906,7 +971,17 @@ window.SUAP = window.SUAP || {};
     });
   }
 
+  function openWithSearch(invId, query) {
+    if (invId && data.inventories[invId]) {
+      uiState.activeInvId = invId;
+    }
+    uiState.filter = 'all';
+    uiState.query = query || '';
+    uiState.showAddForm = false;
+  }
+
   window.SUAP.CentreModule = {
     render,
+    openWithSearch,
   };
 })();
