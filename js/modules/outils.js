@@ -888,7 +888,7 @@ window.SUAP = window.SUAP || {};
                 <div style="font-size:0.7rem; color:var(--red);">${n.fcAlert}</div>
               </div>
               <div class="metric-box">
-                <div class="metric-label">PAS normale</div>
+                <div class="metric-label">Pression Artérielle</div>
                 <div class="metric-value">${n.pasNormal}</div>
                 <div style="font-size:0.7rem; color:var(--red);">Alerte ${n.pasAlert}</div>
               </div>
