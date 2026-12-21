@@ -125,6 +125,13 @@ window.SUAP = window.SUAP || {};
               )
               .join('')}
           </div>
+          <button class="quick-btn standard" style="width:100%; margin-top:8px; flex-direction:row; align-items:center; justify-content:space-between; padding:10px 14px;" data-open-tool="normes">
+            <div>
+              <span class="quick-code">OUTILS · CONSTANTES</span>
+              <div class="quick-title">👶 Normes Âge (FR, FC, PAS, RCP)</div>
+            </div>
+            <span style="font-weight:800; font-size:0.9rem; color:var(--green);">Ouvrir →</span>
+          </button>
         </section>
       `
           : ''
@@ -225,6 +232,12 @@ window.SUAP = window.SUAP || {};
     container.querySelectorAll('[data-open-protocol]').forEach((btn) => {
       btn.addEventListener('click', () => {
         openProtocol(btn.getAttribute('data-open-protocol'));
+      });
+    });
+
+    container.querySelectorAll('[data-open-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.SUAP.App.switchTab('outils', btn.getAttribute('data-open-tool'));
       });
     });
   }

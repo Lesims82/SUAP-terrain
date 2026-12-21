@@ -384,6 +384,11 @@ button {
   border-color: var(--blue-border);
 }
 
+.quick-btn.standard {
+  background: var(--green-bg);
+  border-color: var(--green-border);
+}
+
 .quick-code {
   font-size: 0.68rem;
   font-weight: 800;
@@ -1280,8 +1285,9 @@ button {
   }
 
   .ps-logo-sdis {
-    width: 54px;
-    height: 54px;
+    width: 62px;
+    height: 62px;
+    object-fit: contain;
     flex-shrink: 0;
   }
 
