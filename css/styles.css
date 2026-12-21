@@ -386,7 +386,7 @@ button {
 
 .quick-btn.standard {
   background: var(--green-bg);
-  border-color: var(--green-border);
+  border: 2px solid var(--red);
 }
 
 .quick-code {
