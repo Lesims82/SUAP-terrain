@@ -63,6 +63,7 @@ window.SUAP = window.SUAP || {};
     const main = document.getElementById('app-main');
     if (!main) return;
     if (activeTab === 'fiches') window.SUAP.FichesModule.render(main);
+    else if (activeTab === 'bilans82') window.SUAP.BilansSdis82Module.render(main);
     else if (activeTab === 'outils') window.SUAP.OutilsModule.render(main);
     else if (activeTab === 'centre') window.SUAP.CentreModule.render(main);
   }

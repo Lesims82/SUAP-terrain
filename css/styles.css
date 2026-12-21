@@ -253,7 +253,7 @@ button {
   max-width: 760px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
 
@@ -1379,6 +1379,397 @@ button {
   font-size: 1.15rem;
   line-height: 1;
   flex-shrink: 0;
+}
+
+/* =========================================================================
+   LES BILANS SDIS 82 — SCHÉMA INTERACTIF FIDÈLE
+   ========================================================================= */
+.s82-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.s82-top {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (min-width: 600px) {
+  .s82-top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.s82-banner-title {
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 1.08rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-align: center;
+  padding: 10px 18px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.s82-principes {
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.s82-principes-title {
+  font-weight: 800;
+  text-decoration: underline;
+  margin-bottom: 3px;
+}
+
+.s82-principes ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.s82-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.s82-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 680px) {
+  .s82-columns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.s82-col {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow);
+}
+
+.s82-col-head {
+  border: 2.5px solid #dc2626;
+  color: #dc2626;
+  background: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 900;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.02em;
+}
+
+html:not(.day-mode) .s82-col-head {
+  background: rgba(220, 38, 38, 0.14);
+  color: #fca5a5;
+}
+
+.s82-regard-tag {
+  text-align: right;
+  font-size: 0.8rem;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: -4px;
+}
+
+.s82-col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s82-col2-wrap {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.s82-col2-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s82-renfort-bar {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  background: #facc15;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 10px 5px;
+  border-radius: 6px;
+  border: 1.5px solid #ca8a04;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.s82-subhead {
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 2px 0;
+}
+
+.s82-group-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: underline;
+  margin-top: 4px;
+}
+
+.s82-link-row {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+
+.s82-link-row:active {
+  transform: scale(0.98);
+}
+
+.s82-link-row:hover {
+  border-color: var(--blue);
+}
+
+.s82-vital-row {
+  border-left: 4px solid #dc2626;
+}
+
+.s82-chip {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--blue-bg);
+  color: var(--blue);
+  border: 1px solid var(--blue-border);
+  white-space: nowrap;
+}
+
+.s82-chip-red {
+  background: var(--red-bg);
+  color: var(--red);
+  border-color: var(--red-border);
+}
+
+.s82-red-text {
+  color: #dc2626;
+}
+
+html:not(.day-mode) .s82-red-text {
+  color: #f87171;
+}
+
+.s82-red-letter {
+  color: #dc2626;
+  font-weight: 900;
+}
+
+html:not(.day-mode) .s82-red-letter {
+  color: #f87171;
+}
+
+.s82-dual-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.s82-mini-tool {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Blocs colorés officiels du 3ème Regard */
+.s82-box {
+  width: 100%;
+  text-align: left;
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-size: 0.81rem;
+  color: #0f172a;
+  border: 1.5px solid rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.s82-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.s82-box-respi {
+  background: #93c5fd;
+}
+
+.s82-box-circu {
+  background: #fdba74;
+}
+
+.s82-box-neuro {
+  background: #fde047;
+}
+
+.s82-green-strip {
+  width: 100%;
+  background: #bbf7d0;
+  color: #0f172a;
+  border: 1.5px solid #22c55e;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.s82-scores-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.s82-scores-head {
+  font-size: 0.8rem;
+  text-decoration: underline;
+  margin-bottom: 6px;
+}
+
+.s82-scores-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.s82-score-col {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px;
+  font-size: 0.76rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.s82-surveillance {
+  width: 100%;
+  background: var(--surface);
+  border: 2.5px solid var(--text);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+/* Parcours guidé */
+.s82-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.s82-step-dot {
+  min-height: 38px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.s82-step-dot.active {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.s82-guide-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s82-guide-item.done {
+  opacity: 0.65;
+}
+
+.s82-guide-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.s82-guide-item.done .s82-guide-check .check-box {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
 }
 
 /* Disclaimer footer */
