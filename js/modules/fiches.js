@@ -277,7 +277,7 @@ window.SUAP = window.SUAP || {};
             <button class="quick-btn standard" style="width:100%; margin-top:8px; flex-direction:row; align-items:center; justify-content:space-between; padding:10px 14px;" data-open-tool="normes">
               <div>
                 <span class="quick-code">OUTILS · CONSTANTES</span>
-                <div class="quick-title">👶 Normes Âge (FR, FC, PAS, RCP)</div>
+                <div class="quick-title">Normes Âge (FR, FC, PAS, RCP)</div>
               </div>
               <span style="font-weight:800; font-size:0.9rem; color:var(--green);">Ouvrir →</span>
             </button>
