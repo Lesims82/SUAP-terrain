@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v11';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v12';
 const NETWORK_TIMEOUT_MS = 2000;
 
 const ASSETS = [
@@ -48,7 +48,10 @@ function fetchWithTimeout(request, timeoutMs) {
       reject(new Error('Network timeout'));
     }, timeoutMs);
 
-    fetch(request, controller ? { signal: controller.signal } : undefined)
+    fetch(request, {
+      cache: 'no-cache',
+      signal: controller ? controller.signal : undefined,
+    })
       .then((response) => {
         clearTimeout(timer);
         resolve(response);

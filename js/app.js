@@ -69,7 +69,31 @@ window.SUAP = window.SUAP || {};
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => {});
+      })
+      .catch(() => {});
+  }
+
+  async function forceAppUpdate() {
+    if (!navigator.onLine) {
+      showToast('Mode hors-ligne : impossible de vérifier les mises à jour');
+      return;
+    }
+    showToast('🔄 Recherche de mise à jour...');
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update()));
+      }
+    } catch (_) {}
+    window.location.reload();
   }
 
   function init() {
@@ -79,6 +103,11 @@ window.SUAP = window.SUAP || {};
       savedTheme = localStorage.getItem(THEME_KEY) || 'day';
     } catch (_) {}
     applyTheme(savedTheme);
+
+    const refreshBtn = document.getElementById('refresh-app-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', forceAppUpdate);
+    }
 
     const themeBtn = document.getElementById('theme-toggle');
     if (themeBtn) {
