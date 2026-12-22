@@ -542,7 +542,7 @@ button {
 
 .quick-btn.standard {
   background: var(--green-bg);
-  border: 2px solid var(--red);
+  border: 4px solid var(--red);
 }
 
 .quick-code {

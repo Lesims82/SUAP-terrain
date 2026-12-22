@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v18';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v19';
 const NETWORK_TIMEOUT_MS = 2000;
 
 const ASSETS = [
