@@ -84,8 +84,23 @@ window.SUAP = window.SUAP || {};
       showToast('Mode hors-ligne : impossible de vérifier les mises à jour');
       return;
     }
-    showToast('🔄 Recherche de mise à jour...');
+    showToast('🔄 Vérification de la connexion et mise à jour...');
     try {
+      // Vérifie d'abord que le réseau répond vraiment en HTTP 200 avant de toucher au cache !
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = setTimeout(() => {
+        if (controller) controller.abort();
+      }, 4000);
+      const probe = await fetch('./index.html', {
+        cache: 'no-cache',
+        signal: controller ? controller.signal : undefined,
+      });
+      clearTimeout(timer);
+      if (!probe || !probe.ok) {
+        showToast('Réseau instable : cache hors-ligne conservé');
+        return;
+      }
+
       if ('caches' in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
@@ -94,8 +109,10 @@ window.SUAP = window.SUAP || {};
         const regs = await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.map((r) => r.update()));
       }
-    } catch (_) {}
-    window.location.reload();
+      window.location.reload();
+    } catch (_) {
+      showToast('Réseau indisponible : cache hors-ligne conservé');
+    }
   }
 
   function init() {
@@ -127,10 +144,15 @@ window.SUAP = window.SUAP || {};
       });
     });
 
-    // Escape closes modal
+    // Escape closes active modal (Fiches or Mon Centre PDF modal)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        window.SUAP.FichesModule.closeModal();
+        if (window.SUAP.FichesModule && window.SUAP.FichesModule.closeModal) {
+          window.SUAP.FichesModule.closeModal(false);
+        }
+        if (window.SUAP.CentreModule && window.SUAP.CentreModule.closePrintModal) {
+          window.SUAP.CentreModule.closePrintModal(false);
+        }
       }
     });
 

@@ -18,6 +18,8 @@ window.SUAP = window.SUAP || {};
     } catch (_) {}
   }
 
+  let activeOutsideHandler = null;
+
   const state = {
     query: '',
     category: 'all',
@@ -430,17 +432,21 @@ window.SUAP = window.SUAP || {};
       searchInput.focus();
     });
 
-    // Close dropdown when clicking outside search wrap
-    const outsideHandler = (e) => {
+    // Close dropdown when clicking outside search wrap (single clean listener)
+    if (activeOutsideHandler) {
+      document.removeEventListener('click', activeOutsideHandler);
+    }
+    activeOutsideHandler = (e) => {
       if (!document.body.contains(searchWrap)) {
-        document.removeEventListener('click', outsideHandler);
+        document.removeEventListener('click', activeOutsideHandler);
+        activeOutsideHandler = null;
         return;
       }
       if (!searchWrap.contains(e.target)) {
         closeDropdown();
       }
     };
-    document.addEventListener('click', outsideHandler);
+    document.addEventListener('click', activeOutsideHandler);
 
     renderContent();
   }

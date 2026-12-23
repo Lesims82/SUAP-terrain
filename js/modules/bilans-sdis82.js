@@ -1,10 +1,27 @@
 window.SUAP = window.SUAP || {};
 
 (function () {
+  const GUIDE_STORAGE_KEY = 'suap_terrain_bilans82_guide_v1';
+
+  function loadGuideChecks() {
+    try {
+      const raw = localStorage.getItem(GUIDE_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveGuideChecks() {
+    try {
+      localStorage.setItem(GUIDE_STORAGE_KEY, JSON.stringify(state.checkedRegards));
+    } catch (_) {}
+  }
+
   const state = {
     mode: 'schema', // 'schema' | 'guide'
     guideStep: 0,
-    checkedRegards: {},
+    checkedRegards: loadGuideChecks(),
   };
 
   const GUIDE_STEPS = [
@@ -324,6 +341,7 @@ window.SUAP = window.SUAP || {};
 
   function renderGuideHtml() {
     const step = GUIDE_STEPS[state.guideStep] || GUIDE_STEPS[0];
+    const hasAnyChecked = Object.values(state.checkedRegards).some(Boolean);
     return `
       <div class="card" style="display:flex; flex-direction:column; gap:12px;">
         <div class="s82-stepper">
@@ -336,12 +354,19 @@ window.SUAP = window.SUAP || {};
           ).join('')}
         </div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; flex-wrap:wrap;">
           <div>
             <span class="badge badge-danger">${step.regard}</span>
             <h2 class="protocol-title" style="margin-top:4px;">${step.title}</h2>
             <p class="protocol-summary">${step.question}</p>
           </div>
+          ${
+            hasAnyChecked
+              ? `<button type="button" id="s82-reset-guide" class="btn btn-secondary" style="min-height:36px; padding:6px 10px; font-size:0.78rem;">
+                   ↺ Réinitialiser le parcours
+                 </button>`
+              : ''
+          }
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
@@ -439,9 +464,21 @@ window.SUAP = window.SUAP || {};
       b.addEventListener('click', () => {
         const key = b.getAttribute('data-guide-check');
         state.checkedRegards[key] = !state.checkedRegards[key];
+        saveGuideChecks();
         render(container);
       })
     );
+
+    const resetGuideBtn = container.querySelector('#s82-reset-guide');
+    if (resetGuideBtn) {
+      resetGuideBtn.addEventListener('click', () => {
+        state.checkedRegards = {};
+        state.guideStep = 0;
+        saveGuideChecks();
+        window.SUAP.App.showToast('Parcours Bilans 82 réinitialisé');
+        render(container);
+      });
+    }
 
     const prevBtn = container.querySelector('#s82-prev-step');
     if (prevBtn) {

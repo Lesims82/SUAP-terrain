@@ -1377,6 +1377,35 @@ button {
   flex-shrink: 0;
 }
 
+.inv-qty-btn {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.pharma-fields-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.pharma-mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pharma-mini-input {
+  min-height: 36px;
+  padding: 5px 9px;
+  font-size: 15px;
+}
+
 /* =========================================================================
    LES BILANS SDIS 82 — SCHÉMA INTERACTIF FIDÈLE
    ========================================================================= */

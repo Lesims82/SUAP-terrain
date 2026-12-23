@@ -3,6 +3,9 @@ window.SUAP = window.SUAP || {};
 (function () {
   const STORAGE_KEY = 'suap_terrain_centre_vsav_v2';
 
+  let printModalOpen = false;
+  let printModalPushedHistory = false;
+
   function cloneDefault() {
     return JSON.parse(JSON.stringify(window.SUAP.INVENTAIRE_VSAV_DEFAULT));
   }
@@ -21,6 +24,8 @@ window.SUAP = window.SUAP || {};
                 id: typeof it.id === 'string' && it.id ? it.id : `item-${Date.now()}-${zIdx}-${iIdx}`,
                 name: String(it.name).trim(),
                 qty: it.qty != null ? String(it.qty).trim() : '1',
+                dispoCs: it.dispoCs != null ? String(it.dispoCs).trim() : '',
+                demande: it.demande != null ? String(it.demande).trim() : '',
                 note: it.note != null ? String(it.note).trim() : '',
                 status: it.status === 'ok' || it.status === 'issue' ? it.status : 'pending',
                 issueNote: it.issueNote != null ? String(it.issueNote).trim() : '',
@@ -110,6 +115,9 @@ window.SUAP = window.SUAP || {};
   }
 
   function normalize(str) {
+    if (window.SUAP.SearchEngine && window.SUAP.SearchEngine.normalize) {
+      return window.SUAP.SearchEngine.normalize(str);
+    }
     return String(str || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -124,15 +132,20 @@ window.SUAP = window.SUAP || {};
       .replace(/"/g, '&quot;');
   }
 
+  function isItemFlagged(it, isPharma) {
+    return it.status === 'issue' || (isPharma && it.demande && it.demande.trim() !== '' && it.demande.trim() !== '0');
+  }
+
   function getStats(inv) {
+    const isPharma = inv.id === 'pharmacie-vsav';
     let total = 0;
     let ok = 0;
     let issues = 0;
     inv.zones.forEach((z) => {
       z.items.forEach((it) => {
         total += 1;
-        if (it.status === 'ok') ok += 1;
-        else if (it.status === 'issue') issues += 1;
+        if (isItemFlagged(it, isPharma)) issues += 1;
+        else if (it.status === 'ok') ok += 1;
       });
     });
     return { total, ok, issues, pending: total - ok - issues };
@@ -158,9 +171,13 @@ window.SUAP = window.SUAP || {};
     const issueLines = [];
     inv.zones.forEach((z) => {
       z.items.forEach((it) => {
-        if (it.status === 'issue') {
+        if (isItemFlagged(it, isPharma)) {
+          const extras = [];
+          if (isPharma && it.demande) extras.push(`Demande : ${it.demande}`);
+          if (isPharma && it.dispoCs) extras.push(`Dispo CS : ${it.dispoCs}`);
+          if (it.issueNote) extras.push(it.issueNote);
           issueLines.push(
-            `• [${z.name}] ${it.name} (dotation: ${it.qty})${it.issueNote ? ' → ' + it.issueNote : ''}`
+            `• [${z.name}] ${it.name} (Dotation : ${it.qty})${extras.length ? ' → ' + extras.join(' · ') : ''}`
           );
         }
       });
@@ -221,7 +238,7 @@ window.SUAP = window.SUAP || {};
     const zonesToPrint = inv.zones
       .map((z) => ({
         ...z,
-        items: onlyIssues ? z.items.filter((it) => it.status === 'issue') : z.items,
+        items: onlyIssues ? z.items.filter((it) => isItemFlagged(it, isPharma)) : z.items,
       }))
       .filter((z) => z.items.length > 0);
 
@@ -234,14 +251,29 @@ window.SUAP = window.SUAP || {};
           </tr>
           ${z.items
             .map((it) => {
+              const flagged = isItemFlagged(it, isPharma);
+              if (isPharma) {
+                const demText = [it.demande, it.issueNote].filter(Boolean).join(' — ');
+                return `
+                  <tr class="ps-item-row ${flagged ? 'is-issue' : ''}">
+                    <td>
+                      <strong>${escapeHtml(it.name)}</strong>
+                      ${it.note ? `<span class="ps-note">${escapeHtml(it.note)}</span>` : ''}
+                    </td>
+                    <td class="ps-center" style="width:78px;">${escapeHtml(it.qty)}</td>
+                    <td class="ps-center ${flagged ? 'ps-status-issue' : ''}" style="width:110px;">${escapeHtml(demText || (flagged ? '⚠ À commander' : ''))}</td>
+                    <td class="ps-center" style="width:110px;">${escapeHtml(it.dispoCs || (it.status === 'ok' ? '☑ OK' : ''))}</td>
+                  </tr>
+                `;
+              }
               const statusHtml =
                 it.status === 'ok'
                   ? `<span class="ps-status-ok">☑ OK</span>`
                   : it.status === 'issue'
-                  ? `<span class="ps-status-issue">⚠ ${isPharma ? 'À COMMANDER' : 'ANOMALIE'}</span>`
+                  ? `<span class="ps-status-issue">⚠ ANOMALIE</span>`
                   : `☐`;
               return `
-                <tr class="ps-item-row ${it.status === 'issue' ? 'is-issue' : ''}">
+                <tr class="ps-item-row ${flagged ? 'is-issue' : ''}">
                   <td>
                     <strong>${escapeHtml(it.name)}</strong>
                     ${it.note ? `<span class="ps-note">${escapeHtml(it.note)}</span>` : ''}
@@ -305,9 +337,9 @@ window.SUAP = window.SUAP || {};
         <thead>
           <tr>
             <th>Contenu / Désignation</th>
-            <th class="ps-center">${isPharma ? 'Unité' : 'Dotation'}</th>
-            <th class="ps-center">${isPharma ? 'État / Demande' : 'Vérification'}</th>
-            <th>${isPharma ? 'Qté demandée / N° kit' : 'Observations / N° AGA'}</th>
+            <th class="ps-center">Dotation</th>
+            <th class="ps-center">${isPharma ? 'Demande' : 'Vérification'}</th>
+            <th class="${isPharma ? 'ps-center' : ''}">${isPharma ? 'Quantité dispo au CS' : 'Observations / N° AGA'}</th>
           </tr>
         </thead>
         <tbody>
@@ -333,6 +365,28 @@ window.SUAP = window.SUAP || {};
     `;
   }
 
+  function closePrintModal(fromPopState) {
+    if (!printModalOpen) return;
+    printModalOpen = false;
+    document.body.style.overflow = '';
+    const modalRoot = document.getElementById('modal-root');
+    if (modalRoot) modalRoot.innerHTML = '';
+    if (!fromPopState && printModalPushedHistory) {
+      printModalPushedHistory = false;
+      try {
+        history.back();
+      } catch (_) {}
+    } else {
+      printModalPushedHistory = false;
+    }
+  }
+
+  window.addEventListener('popstate', () => {
+    if (printModalOpen) {
+      closePrintModal(true);
+    }
+  });
+
   function openPrintModal(inv) {
     const modalRoot = document.getElementById('modal-root');
     if (!modalRoot) return;
@@ -340,10 +394,11 @@ window.SUAP = window.SUAP || {};
     const isPharma = inv.id === 'pharmacie-vsav';
     let onlyIssues = false;
 
-    const close = () => {
-      modalRoot.innerHTML = '';
-      document.body.style.overflow = '';
-    };
+    printModalOpen = true;
+    try {
+      history.pushState({ suapPrintModal: true }, '');
+      printModalPushedHistory = true;
+    } catch (_) {}
 
     document.body.style.overflow = 'hidden';
     modalRoot.innerHTML = `
@@ -402,9 +457,9 @@ window.SUAP = window.SUAP || {};
       </div>
     `;
 
-    modalRoot.querySelector('#print-close').addEventListener('click', close);
+    modalRoot.querySelector('#print-close').addEventListener('click', () => closePrintModal(false));
     modalRoot.querySelector('#print-overlay').addEventListener('click', (e) => {
-      if (e.target.id === 'print-overlay') close();
+      if (e.target.id === 'print-overlay') closePrintModal(false);
     });
 
     const optFull = modalRoot.querySelector('#opt-print-full');
@@ -431,32 +486,25 @@ window.SUAP = window.SUAP || {};
       if (sheet) {
         sheet.innerHTML = buildPrintHtml(inv, onlyIssues);
       }
-      close();
+      closePrintModal(false);
       setTimeout(() => {
         window.print();
-      }, 120);
+      }, 150);
     });
+  }
+
+  function itemMatchesQuery(zoneName, it, qNorm, matchedIdsSet) {
+    if (!qNorm) return true;
+    if (matchedIdsSet && matchedIdsSet.has(it.id)) return true;
+    const hay = normalize(`${zoneName} ${it.name} ${it.qty} ${it.note} ${it.issueNote} ${it.dispoCs} ${it.demande}`);
+    return qNorm.split(' ').filter(Boolean).every((w) => hay.includes(w));
   }
 
   function render(container) {
     const inv = getActiveInv();
     const stats = getStats(inv);
     const pct = stats.total > 0 ? Math.round(((stats.ok + stats.issues) / stats.total) * 100) : 0;
-    const q = normalize(uiState.query.trim());
     const isPharma = inv.id === 'pharmacie-vsav';
-
-    const visibleZones = inv.zones
-      .map((z) => {
-        const items = z.items.filter((it) => {
-          if (uiState.filter === 'pending' && it.status !== 'pending') return false;
-          if (uiState.filter === 'issue' && it.status !== 'issue') return false;
-          if (!q) return true;
-          const hay = normalize(`${z.name} ${it.name} ${it.qty} ${it.note} ${it.issueNote}`);
-          return q.split(/\s+/).every((w) => hay.includes(w));
-        });
-        return { ...z, items };
-      })
-      .filter((z) => z.items.length > 0);
 
     container.innerHTML = `
       <!-- Sélecteur d'inventaire (Sac O2 / Lot O2 FPT / Pharmacie VSAV) -->
@@ -505,24 +553,24 @@ window.SUAP = window.SUAP || {};
         <div class="metrics-grid">
           <div class="metric-box info">
             <div class="metric-label">Progression</div>
-            <div class="metric-value">${pct}% (${stats.ok + stats.issues}/${stats.total})</div>
+            <div class="metric-value" id="vsav-stat-prog">${pct}% (${stats.ok + stats.issues}/${stats.total})</div>
           </div>
           <div class="metric-box" style="background:var(--green-bg); border-color:var(--green-border);">
             <div class="metric-label">Conformes (OK)</div>
-            <div class="metric-value">${stats.ok}</div>
+            <div class="metric-value" id="vsav-stat-ok">${stats.ok}</div>
           </div>
-          <div class="metric-box ${stats.issues > 0 ? 'danger' : ''}">
+          <div class="metric-box ${stats.issues > 0 ? 'danger' : ''}" id="vsav-stat-issue-box">
             <div class="metric-label">${isPharma ? 'À commander / HS' : 'Anomalies / HS'}</div>
-            <div class="metric-value">${stats.issues}</div>
+            <div class="metric-value" id="vsav-stat-issues">${stats.issues}</div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Restants</div>
-            <div class="metric-value">${stats.pending}</div>
+            <div class="metric-value" id="vsav-stat-pending">${stats.pending}</div>
           </div>
         </div>
 
         <div class="progress-track" aria-label="Avancement vérification">
-          <div class="progress-fill" style="width:${pct}%;"></div>
+          <div class="progress-fill" id="vsav-progress-fill" style="width:${pct}%;"></div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -561,7 +609,7 @@ window.SUAP = window.SUAP || {};
                   <input id="vsav-item-name" class="input" required placeholder="Ex: MID, Brancard cuillère, Bouteille O2..." />
                 </div>
                 <div class="field">
-                  <label>Dotation / Quantité</label>
+                  <label>Dotation attendue</label>
                   <input id="vsav-item-qty" class="input" value="1" placeholder="Ex: 2, 1 jeu" />
                 </div>
                 <div class="field">
@@ -574,7 +622,7 @@ window.SUAP = window.SUAP || {};
           : ''
       }
 
-      <!-- Recherche + Autocomplétion multi-inventaires -->
+      <!-- Recherche + Autocomplétion multi-inventaires (ne perd jamais le focus) -->
       <div class="search-wrap" id="vsav-search-wrap">
         <span class="search-icon" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -590,11 +638,7 @@ window.SUAP = window.SUAP || {};
           value="${escapeHtml(uiState.query)}"
           autocomplete="off"
         />
-        ${
-          uiState.query
-            ? `<button id="vsav-search-clear" class="search-clear" aria-label="Effacer">✕</button>`
-            : ''
-        }
+        <button id="vsav-search-clear" class="search-clear" aria-label="Effacer" style="display:${uiState.query ? 'grid' : 'none'};">✕</button>
         <div id="vsav-ac-dropdown" class="ac-dropdown" style="display:none;"></div>
       </div>
 
@@ -606,77 +650,10 @@ window.SUAP = window.SUAP || {};
       </div>
 
       <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">
-        Appuie sur une ligne : <strong>☐ À vérifier → ✅ OK → ⚠️ ${isPharma ? 'À commander / Manquant' : 'Manquant / HS'}</strong>
+        Appuie sur une ligne : <strong>☐ À vérifier → ✅ OK → ⚠️ ${isPharma ? 'À commander / Manquant' : 'Manquant / HS'}</strong> · Touche le badge <strong>Dotation</strong> pour modifier le stock attendu.
       </p>
 
-      <!-- Liste par emplacement -->
-      ${
-        visibleZones.length === 0
-          ? `<div class="card" style="text-align:center; padding:24px;">
-               <p style="margin:0; font-weight:700;">Aucun matériel dans cette vue.</p>
-             </div>`
-          : visibleZones
-              .map(
-                (z) => `
-            <section class="card" style="display:flex; flex-direction:column; gap:8px;">
-              <div class="section-label" style="margin:0;">
-                <span>📦 ${escapeHtml(z.name)}</span>
-                <span>${z.items.filter((i) => i.status === 'ok').length}/${z.items.length} OK</span>
-              </div>
-              <div style="display:flex; flex-direction:column; gap:6px;">
-                ${z.items
-                  .map((it) => {
-                    const statusIcon =
-                      it.status === 'ok' ? '✅' : it.status === 'issue' ? '⚠️' : '☐';
-                    const rowClass =
-                      it.status === 'ok'
-                        ? 'inv-row inv-ok'
-                        : it.status === 'issue'
-                        ? 'inv-row inv-issue'
-                        : 'inv-row';
-                    return `
-                      <div class="${rowClass}">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                          <button class="inv-toggle-btn" data-toggle-zone="${escapeHtml(z.id)}" data-toggle-item="${escapeHtml(it.id)}">
-                            <span class="inv-status-icon">${statusIcon}</span>
-                            <div style="min-width:0; flex:1;">
-                              <div style="font-weight:800; font-size:0.88rem;">
-                                ${escapeHtml(it.name)}
-                                <span class="badge badge-pse2" style="margin-left:4px;">${escapeHtml(it.qty)}</span>
-                              </div>
-                              ${
-                                it.note
-                                  ? `<div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(it.note)}</div>`
-                                  : ''
-                              }
-                            </div>
-                          </button>
-                          <button class="icon-btn" style="min-width:34px; height:34px; flex-shrink:0;" data-del-zone="${escapeHtml(z.id)}" data-del-item="${escapeHtml(it.id)}" title="Supprimer">
-                            🗑️
-                          </button>
-                        </div>
-                        ${
-                          it.status === 'issue'
-                            ? `<input
-                                 class="input"
-                                 style="min-height:38px; margin-top:6px; font-size:0.85rem;"
-                                 data-issue-zone="${escapeHtml(z.id)}"
-                                 data-issue-item="${escapeHtml(it.id)}"
-                                 value="${escapeHtml(it.issueNote || '')}"
-                                 placeholder="${isPharma ? 'Quantité demandée / n° intervention ou kit...' : 'Préciser anomalie (manquant, périmé, pression...)'}"
-                               />`
-                            : ''
-                        }
-                      </div>
-                    `;
-                  })
-                  .join('')}
-              </div>
-            </section>
-          `
-              )
-              .join('')
-      }
+      <div id="vsav-zones-list" style="display:flex; flex-direction:column; gap:12px;"></div>
 
       <!-- Sauvegarde & Transfert -->
       <section class="card" style="display:flex; flex-direction:column; gap:10px;">
@@ -690,6 +667,286 @@ window.SUAP = window.SUAP || {};
         </div>
       </section>
     `;
+
+    const zonesContainer = container.querySelector('#vsav-zones-list');
+    const searchInput = container.querySelector('#vsav-search');
+    const clearSearchBtn = container.querySelector('#vsav-search-clear');
+    const vsavDropdown = container.querySelector('#vsav-ac-dropdown');
+
+    function updateHeaderStats() {
+      const st = getStats(inv);
+      const p = st.total > 0 ? Math.round(((st.ok + st.issues) / st.total) * 100) : 0;
+      const elProg = container.querySelector('#vsav-stat-prog');
+      const elOk = container.querySelector('#vsav-stat-ok');
+      const elIss = container.querySelector('#vsav-stat-issues');
+      const elPen = container.querySelector('#vsav-stat-pending');
+      const elBar = container.querySelector('#vsav-progress-fill');
+      const elIssBox = container.querySelector('#vsav-stat-issue-box');
+      if (elProg) elProg.textContent = `${p}% (${st.ok + st.issues}/${st.total})`;
+      if (elOk) elOk.textContent = String(st.ok);
+      if (elIss) elIss.textContent = String(st.issues);
+      if (elPen) elPen.textContent = String(st.pending);
+      if (elBar) elBar.style.width = `${p}%`;
+      if (elIssBox) elIssBox.className = `metric-box ${st.issues > 0 ? 'danger' : ''}`;
+    }
+
+    function renderZonesList() {
+      const SE = window.SUAP.SearchEngine;
+      const qRaw = uiState.query.trim();
+      const qNorm = normalize(qRaw);
+
+      // Fuzzy match IDs via SearchEngine pour la recherche tolérante aux fautes dans Mon Centre
+      let fuzzyIds = null;
+      if (qRaw && SE) {
+        const hits = SE.searchAll(qRaw, 60).filter((r) => r.type === 'materiel' && r.invId === inv.id);
+        fuzzyIds = new Set(hits.map((h) => h.id.replace(`mat:${inv.id}:`, '')));
+      }
+
+      const visibleZones = inv.zones
+        .map((z) => {
+          const items = z.items.filter((it) => {
+            const flagged = isItemFlagged(it, isPharma);
+            if (uiState.filter === 'pending' && (it.status !== 'pending' || flagged)) return false;
+            if (uiState.filter === 'issue' && !flagged) return false;
+            return itemMatchesQuery(z.name, it, qNorm, fuzzyIds);
+          });
+          return { ...z, items };
+        })
+        .filter((z) => z.items.length > 0);
+
+      if (visibleZones.length === 0) {
+        zonesContainer.innerHTML = `
+          <div class="card" style="text-align:center; padding:24px;">
+            <p style="margin:0; font-weight:700;">Aucun matériel dans cette vue.</p>
+          </div>
+        `;
+        return;
+      }
+
+      zonesContainer.innerHTML = visibleZones
+        .map(
+          (z) => `
+          <section class="card" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="section-label" style="margin:0;">
+              <span>📦 ${escapeHtml(z.name)}</span>
+              <span>${z.items.filter((i) => i.status === 'ok' && !isItemFlagged(i, isPharma)).length}/${z.items.length} OK</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              ${z.items
+                .map((it) => {
+                  const flagged = isItemFlagged(it, isPharma);
+                  const statusIcon = flagged ? '⚠️' : it.status === 'ok' ? '✅' : '☐';
+                  const rowClass = flagged
+                    ? 'inv-row inv-issue'
+                    : it.status === 'ok'
+                    ? 'inv-row inv-ok'
+                    : 'inv-row';
+                  const labelHtml =
+                    qRaw && SE ? SE.highlightMatch(it.name, qRaw) : escapeHtml(it.name);
+                  return `
+                    <div class="${rowClass}">
+                      <div style="display:flex; align-items:center; gap:6px;">
+                        <button class="inv-toggle-btn" data-toggle-zone="${escapeHtml(z.id)}" data-toggle-item="${escapeHtml(it.id)}">
+                          <span class="inv-status-icon">${statusIcon}</span>
+                          <div style="min-width:0; flex:1;">
+                            <div style="font-weight:800; font-size:0.88rem; line-height:1.3;">
+                              ${labelHtml}
+                            </div>
+                            ${
+                              it.note
+                                ? `<div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(it.note)}</div>`
+                                : ''
+                            }
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          class="badge badge-pse2 inv-qty-btn"
+                          data-edit-qty-zone="${escapeHtml(z.id)}"
+                          data-edit-qty-item="${escapeHtml(it.id)}"
+                          title="Modifier la dotation attendue"
+                        >
+                          Dotation : ${escapeHtml(it.qty)} ✏️
+                        </button>
+                        <button class="icon-btn" style="min-width:34px; height:34px; flex-shrink:0;" data-del-zone="${escapeHtml(z.id)}" data-del-item="${escapeHtml(it.id)}" title="Supprimer">
+                          🗑️
+                        </button>
+                      </div>
+                      ${
+                        isPharma
+                          ? `<div class="pharma-fields-row">
+                               <label class="pharma-mini-field">
+                                 <span>Dispo CS</span>
+                                 <input
+                                   class="input pharma-mini-input"
+                                   data-dispo-zone="${escapeHtml(z.id)}"
+                                   data-dispo-item="${escapeHtml(it.id)}"
+                                   value="${escapeHtml(it.dispoCs || '')}"
+                                   placeholder="Qté dispo"
+                                 />
+                               </label>
+                               <label class="pharma-mini-field">
+                                 <span>Demande</span>
+                                 <input
+                                   class="input pharma-mini-input"
+                                   data-demande-zone="${escapeHtml(z.id)}"
+                                   data-demande-item="${escapeHtml(it.id)}"
+                                   value="${escapeHtml(it.demande || '')}"
+                                   placeholder="Qté / n° kit"
+                                 />
+                               </label>
+                             </div>`
+                          : ''
+                      }
+                      ${
+                        it.status === 'issue'
+                          ? `<input
+                               class="input"
+                               style="min-height:38px; margin-top:6px; font-size:0.85rem;"
+                               data-issue-zone="${escapeHtml(z.id)}"
+                               data-issue-item="${escapeHtml(it.id)}"
+                               value="${escapeHtml(it.issueNote || '')}"
+                               placeholder="${isPharma ? 'Précision commande / n° intervention ou kit...' : 'Préciser anomalie (manquant, périmé, pression...)'}"
+                             />`
+                          : ''
+                      }
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </section>
+        `
+        )
+        .join('');
+
+      // Bind item actions inside #vsav-zones-list
+      zonesContainer.querySelectorAll('[data-toggle-item]').forEach((b) =>
+        b.addEventListener('click', () => {
+          cycleItemStatus(inv, b.getAttribute('data-toggle-zone'), b.getAttribute('data-toggle-item'));
+          updateHeaderStats();
+          renderZonesList();
+        })
+      );
+
+      zonesContainer.querySelectorAll('[data-edit-qty-item]').forEach((b) =>
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const z = inv.zones.find((x) => x.id === b.getAttribute('data-edit-qty-zone'));
+          const it = z && z.items.find((x) => x.id === b.getAttribute('data-edit-qty-item'));
+          if (!it) return;
+          const nextQty = prompt(`Dotation attendue en stock pour « ${it.name} » :`, it.qty);
+          if (nextQty !== null && nextQty.trim() !== '') {
+            it.qty = nextQty.trim();
+            save();
+            renderZonesList();
+            window.SUAP.App.showToast(`Dotation mise à jour : ${it.qty}`);
+          }
+        })
+      );
+
+      zonesContainer.querySelectorAll('[data-dispo-item]').forEach((inp) =>
+        inp.addEventListener('input', (e) => {
+          const z = inv.zones.find((x) => x.id === inp.getAttribute('data-dispo-zone'));
+          const it = z && z.items.find((x) => x.id === inp.getAttribute('data-dispo-item'));
+          if (it) {
+            it.dispoCs = e.target.value;
+            save();
+          }
+        })
+      );
+
+      zonesContainer.querySelectorAll('[data-demande-item]').forEach((inp) =>
+        inp.addEventListener('input', (e) => {
+          const z = inv.zones.find((x) => x.id === inp.getAttribute('data-demande-zone'));
+          const it = z && z.items.find((x) => x.id === inp.getAttribute('data-demande-item'));
+          if (it) {
+            it.demande = e.target.value;
+            save();
+            updateHeaderStats();
+          }
+        })
+      );
+
+      zonesContainer.querySelectorAll('[data-issue-item]').forEach((inp) =>
+        inp.addEventListener('input', (e) => {
+          const z = inv.zones.find((x) => x.id === inp.getAttribute('data-issue-zone'));
+          const it = z && z.items.find((x) => x.id === inp.getAttribute('data-issue-item'));
+          if (it) {
+            it.issueNote = e.target.value;
+            save();
+          }
+        })
+      );
+
+      zonesContainer.querySelectorAll('[data-del-item]').forEach((b) =>
+        b.addEventListener('click', () => {
+          if (!confirm('Supprimer ce matériel de cet inventaire ?')) return;
+          const zId = b.getAttribute('data-del-zone');
+          const iId = b.getAttribute('data-del-item');
+          const z = inv.zones.find((x) => x.id === zId);
+          if (z) {
+            z.items = z.items.filter((i) => i.id !== iId);
+            inv.zones = inv.zones.filter((zone) => zone.items.length > 0);
+            save();
+            render(container);
+            window.SUAP.App.showToast('Matériel supprimé');
+          }
+        })
+      );
+    }
+
+    function renderVsavAutocomplete(rawVal) {
+      if (!vsavDropdown || !window.SUAP.SearchEngine) return;
+      const qVal = String(rawVal || '').trim();
+      if (qVal.length < 2) {
+        vsavDropdown.style.display = 'none';
+        return;
+      }
+      const SE = window.SUAP.SearchEngine;
+      const hits = SE.searchAll(qVal, 16)
+        .filter((r) => r.type === 'materiel')
+        .slice(0, 7);
+      if (!hits.length) {
+        vsavDropdown.style.display = 'none';
+        return;
+      }
+      vsavDropdown.style.display = 'block';
+      vsavDropdown.innerHTML = `
+        <div class="ac-section-title" style="padding:8px 12px 4px;">
+          <span>Matériel dans tout le centre (${hits.length})</span>
+        </div>
+        <div class="ac-list">
+          ${hits
+            .map(
+              (h, idx) => `
+            <button type="button" class="ac-item" data-vsav-hit="${idx}">
+              <span class="ac-icon">🚑</span>
+              <div class="ac-body">
+                <div class="ac-top">
+                  <span class="ac-title">${SE.highlightMatch(h.title, qVal)}</span>
+                  <span class="badge badge-regard">${escapeHtml(h.badge)}</span>
+                </div>
+                <div class="ac-sub">${SE.highlightMatch(h.subtitle, qVal)}</div>
+              </div>
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+      vsavDropdown.querySelectorAll('[data-vsav-hit]').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', () => {
+          const hit = hits[Number(btn.getAttribute('data-vsav-hit'))];
+          if (!hit) return;
+          uiState.activeInvId = hit.invId;
+          uiState.filter = 'all';
+          uiState.query = hit.itemQuery;
+          render(container);
+        });
+      });
+    }
 
     // Bind inventory switcher
     container.querySelectorAll('[data-switch-inv]').forEach((b) =>
@@ -761,6 +1018,8 @@ window.SUAP = window.SUAP || {};
           id: 'item-' + Date.now(),
           name: itemName,
           qty: itemQty,
+          dispoCs: '',
+          demande: '',
           note: itemNote,
           status: 'pending',
           issueNote: '',
@@ -772,60 +1031,7 @@ window.SUAP = window.SUAP || {};
       });
     }
 
-    const searchInput = container.querySelector('#vsav-search');
-    const vsavDropdown = container.querySelector('#vsav-ac-dropdown');
-    const renderVsavAutocomplete = (rawVal) => {
-      if (!vsavDropdown || !window.SUAP.SearchEngine) return;
-      const qVal = String(rawVal || '').trim();
-      if (qVal.length < 2) {
-        vsavDropdown.style.display = 'none';
-        return;
-      }
-      const SE = window.SUAP.SearchEngine;
-      const hits = SE.searchAll(qVal, 16)
-        .filter((r) => r.type === 'materiel')
-        .slice(0, 7);
-      if (!hits.length) {
-        vsavDropdown.style.display = 'none';
-        return;
-      }
-      vsavDropdown.style.display = 'block';
-      vsavDropdown.innerHTML = `
-        <div class="ac-section-title" style="padding:8px 12px 4px;">
-          <span>Matériel dans tout le centre (${hits.length})</span>
-        </div>
-        <div class="ac-list">
-          ${hits
-            .map(
-              (h, idx) => `
-            <button type="button" class="ac-item" data-vsav-hit="${idx}">
-              <span class="ac-icon">🚑</span>
-              <div class="ac-body">
-                <div class="ac-top">
-                  <span class="ac-title">${SE.highlightMatch(h.title, qVal)}</span>
-                  <span class="badge badge-regard">${escapeHtml(h.badge)}</span>
-                </div>
-                <div class="ac-sub">${SE.highlightMatch(h.subtitle, qVal)}</div>
-              </div>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-      `;
-      vsavDropdown.querySelectorAll('[data-vsav-hit]').forEach((btn) => {
-        btn.addEventListener('mousedown', (e) => e.preventDefault());
-        btn.addEventListener('click', () => {
-          const hit = hits[Number(btn.getAttribute('data-vsav-hit'))];
-          if (!hit) return;
-          uiState.activeInvId = hit.invId;
-          uiState.filter = 'all';
-          uiState.query = hit.itemQuery;
-          render(container);
-        });
-      });
-    };
-
+    // Smooth search without ever rebuilding the input element!
     if (searchInput) {
       searchInput.addEventListener('focus', () => renderVsavAutocomplete(searchInput.value));
       searchInput.addEventListener('blur', () => {
@@ -835,25 +1041,21 @@ window.SUAP = window.SUAP || {};
       });
       searchInput.addEventListener('input', (e) => {
         uiState.query = e.target.value;
-        const pos = e.target.selectionStart;
-        render(container);
-        const next = container.querySelector('#vsav-search');
-        if (next) {
-          next.focus();
-          next.setSelectionRange(pos, pos);
-          const nextDrop = container.querySelector('#vsav-ac-dropdown');
-          if (nextDrop) {
-            // Re-trigger suggestions after re-render
-            next.dispatchEvent(new Event('focus'));
-          }
-        }
+        if (clearSearchBtn) clearSearchBtn.style.display = uiState.query ? 'grid' : 'none';
+        renderVsavAutocomplete(uiState.query);
+        renderZonesList();
       });
     }
-    const clearSearch = container.querySelector('#vsav-search-clear');
-    if (clearSearch) {
-      clearSearch.addEventListener('click', () => {
+    if (clearSearchBtn) {
+      clearSearchBtn.addEventListener('click', () => {
         uiState.query = '';
-        render(container);
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
+        }
+        clearSearchBtn.style.display = 'none';
+        if (vsavDropdown) vsavDropdown.style.display = 'none';
+        renderZonesList();
       });
     }
 
@@ -861,42 +1063,6 @@ window.SUAP = window.SUAP || {};
       b.addEventListener('click', () => {
         uiState.filter = b.getAttribute('data-vsav-filter');
         render(container);
-      })
-    );
-
-    container.querySelectorAll('[data-toggle-item]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const scrollY = window.scrollY;
-        cycleItemStatus(inv, b.getAttribute('data-toggle-zone'), b.getAttribute('data-toggle-item'));
-        render(container);
-        window.scrollTo({ top: scrollY, behavior: 'instant' });
-      })
-    );
-
-    container.querySelectorAll('[data-issue-item]').forEach((inp) =>
-      inp.addEventListener('input', (e) => {
-        const z = inv.zones.find((x) => x.id === inp.getAttribute('data-issue-zone'));
-        const it = z && z.items.find((x) => x.id === inp.getAttribute('data-issue-item'));
-        if (it) {
-          it.issueNote = e.target.value;
-          save();
-        }
-      })
-    );
-
-    container.querySelectorAll('[data-del-item]').forEach((b) =>
-      b.addEventListener('click', () => {
-        if (!confirm('Supprimer ce matériel de cet inventaire ?')) return;
-        const zId = b.getAttribute('data-del-zone');
-        const iId = b.getAttribute('data-del-item');
-        const z = inv.zones.find((x) => x.id === zId);
-        if (z) {
-          z.items = z.items.filter((i) => i.id !== iId);
-          inv.zones = inv.zones.filter((zone) => zone.items.length > 0);
-          save();
-          render(container);
-          window.SUAP.App.showToast('Matériel supprimé');
-        }
       })
     );
 
@@ -908,6 +1074,8 @@ window.SUAP = window.SUAP || {};
         z.items.forEach((it) => {
           it.status = 'pending';
           it.issueNote = '';
+          it.demande = '';
+          it.dispoCs = '';
         });
       });
       inv.lastCheck = '';
@@ -969,6 +1137,8 @@ window.SUAP = window.SUAP || {};
       };
       reader.readAsText(file);
     });
+
+    renderZonesList();
   }
 
   function openWithSearch(invId, query) {
@@ -983,5 +1153,6 @@ window.SUAP = window.SUAP || {};
   window.SUAP.CentreModule = {
     render,
     openWithSearch,
+    closePrintModal,
   };
 })();
