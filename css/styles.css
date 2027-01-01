@@ -2326,3 +2326,27 @@ html:not(.day-mode) .capture-img {
   font-size: 0.86rem;
   line-height: 1.45;
 }
+
+/* Petits écrans : voyant sur deux lignes, sinon il recouvre le titre */
+@media (max-width: 400px) {
+  .brand {
+    gap: 8px;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .header-actions .status-pill {
+    padding: 4px 6px;
+    gap: 4px;
+    border-radius: 12px;
+    font-size: 0.64rem;
+    line-height: 1.2;
+  }
+
+  #offline-text {
+    max-width: 58px;
+    white-space: normal;
+  }
+}
