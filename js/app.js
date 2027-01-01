@@ -30,16 +30,42 @@ window.SUAP = window.SUAP || {};
     } catch (_) {}
   }
 
-  function updateOnlineStatus() {
+  // Pose une question au service worker ; répond false en cas d'échec ou de silence
+  function askServiceWorker(worker, message, timeoutMs) {
+    return new Promise((resolve) => {
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => resolve(false), timeoutMs);
+      channel.port1.onmessage = (e) => {
+        clearTimeout(timer);
+        resolve(e.data === true);
+      };
+      worker.postMessage(message, [channel.port2]);
+    });
+  }
+
+  async function isOfflineReady() {
+    if (!('serviceWorker' in navigator)) return false;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg || !reg.active) return false;
+      return await askServiceWorker(reg.active, 'OFFLINE_STATUS', 3000);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function updateOnlineStatus() {
     const pill = document.getElementById('offline-pill');
     const text = document.getElementById('offline-text');
     if (!pill || !text) return;
-    if (navigator.onLine) {
-      pill.classList.remove('offline');
-      text.textContent = 'Hors-ligne prêt';
+    const ready = await isOfflineReady();
+    pill.classList.toggle('offline', !ready || !navigator.onLine);
+    if (!ready) {
+      text.textContent = 'Non prêt';
+      pill.title = "L'application n'est pas encore entièrement enregistrée sur ce téléphone";
     } else {
-      pill.classList.add('offline');
-      text.textContent = 'Mode hors-ligne';
+      text.textContent = navigator.onLine ? 'Hors-ligne prêt' : 'Mode hors-ligne';
+      pill.title = 'Application entièrement enregistrée sur ce téléphone';
     }
   }
 
@@ -79,40 +105,49 @@ window.SUAP = window.SUAP || {};
       .catch(() => {});
   }
 
+  // Attend la fin d'installation d'une nouvelle version : true si elle est active
+  function waitForActivation(worker, timeoutMs) {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(false), timeoutMs);
+      const check = () => {
+        if (worker.state !== 'activated' && worker.state !== 'redundant') return;
+        clearTimeout(timer);
+        resolve(worker.state === 'activated');
+      };
+      worker.addEventListener('statechange', check);
+      check();
+    });
+  }
+
+  // La copie hors-ligne n'est jamais effacée ici : elle n'est remplacée
+  // qu'une fois tous les nouveaux fichiers téléchargés.
   async function forceAppUpdate() {
     if (!navigator.onLine) {
       showToast('Mode hors-ligne : impossible de vérifier les mises à jour');
       return;
     }
-    showToast('🔄 Vérification de la connexion et mise à jour...');
-    try {
-      // Vérifie d'abord que le réseau répond vraiment en HTTP 200 avant de toucher au cache !
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = setTimeout(() => {
-        if (controller) controller.abort();
-      }, 4000);
-      const probe = await fetch('./index.html', {
-        cache: 'no-cache',
-        signal: controller ? controller.signal : undefined,
-      });
-      clearTimeout(timer);
-      if (!probe || !probe.ok) {
-        showToast('Réseau instable : cache hors-ligne conservé');
-        return;
-      }
-
-      if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.update()));
-      }
+    if (!('serviceWorker' in navigator)) {
       window.location.reload();
-    } catch (_) {
-      showToast('Réseau indisponible : cache hors-ligne conservé');
+      return;
     }
+    const btn = document.getElementById('refresh-app-btn');
+    if (btn) btn.disabled = true;
+    showToast('🔄 Téléchargement de la mise à jour...');
+    let ok = false;
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      await reg.update();
+      const incoming = reg.installing || reg.waiting;
+      if (incoming) ok = await waitForActivation(incoming, 30000);
+      else if (reg.active) ok = await askServiceWorker(reg.active, 'REFRESH_ASSETS', 30000);
+    } catch (_) {}
+    if (ok) {
+      window.location.reload();
+      return;
+    }
+    if (btn) btn.disabled = false;
+    showToast('Mise à jour impossible : réseau instable, version actuelle conservée');
+    updateOnlineStatus();
   }
 
   function init() {
@@ -160,6 +195,11 @@ window.SUAP = window.SUAP || {};
     updateOnlineStatus();
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
+    if ('serviceWorker' in navigator) {
+      // Nouvelle copie installée : le voyant passe au vert sans recharger la page
+      navigator.serviceWorker.addEventListener('controllerchange', updateOnlineStatus);
+      navigator.serviceWorker.ready.then(updateOnlineStatus);
+    }
 
     // PWA install button
     window.addEventListener('beforeinstallprompt', (e) => {

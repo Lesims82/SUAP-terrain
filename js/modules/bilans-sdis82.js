@@ -156,7 +156,7 @@ window.SUAP = window.SUAP || {};
 
                 <button type="button" class="s82-link-row s82-vital-row" data-s82-fiche="logi-03">
                   <div>
-                    <strong>Hémorragie →</strong> Compression manuel · Pansement compressif · Garrot
+                    <strong>Hémorragie →</strong> Compression manuelle · Pansement compressif · Garrot
                   </div>
                   <span class="s82-chip s82-chip-red">F.03 ↗</span>
                 </button>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v20';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v21';
 const NETWORK_TIMEOUT_MS = 2000;
 
 const ASSETS = [
@@ -23,10 +23,33 @@ const ASSETS = [
   './js/app.js',
 ];
 
+// addAll est « tout ou rien » : si un seul fichier échoue, la copie existante reste intacte
+function downloadAllAssets() {
+  return caches
+    .open(CACHE_NAME)
+    .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))));
+}
+
+function isOfflineReady() {
+  return caches
+    .open(CACHE_NAME)
+    .then((cache) => Promise.all(ASSETS.map((url) => cache.match(url))))
+    .then((found) => found.every(Boolean));
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
-  );
+  event.waitUntil(downloadAllAssets().then(() => self.skipWaiting()));
+});
+
+// Questions posées par la page : copie hors-ligne complète ? / retélécharger la copie
+self.addEventListener('message', (event) => {
+  const port = event.ports && event.ports[0];
+  if (!port) return;
+  let work = null;
+  if (event.data === 'OFFLINE_STATUS') work = isOfflineReady();
+  else if (event.data === 'REFRESH_ASSETS') work = downloadAllAssets().then(() => true);
+  if (!work) return;
+  event.waitUntil(work.catch(() => false).then((ok) => port.postMessage(ok)));
 });
 
 self.addEventListener('activate', (event) => {
