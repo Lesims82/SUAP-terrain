@@ -137,7 +137,7 @@ window.SUAP = window.SUAP || {};
       );
     }
     if (bilan.circonstances) lines.push(`1er/2e REGARD (Circonstances) : ${bilan.circonstances}`);
-    if (bilan.opqrst) lines.push(`PLAINTE (OPQRST) : ${bilan.opqrst}`);
+    if (bilan.opqrst) lines.push(`PLAINTE (PQRST) : ${bilan.opqrst}`);
 
     if (bilan.constantes.length) {
       lines.push('');
@@ -222,7 +222,7 @@ window.SUAP = window.SUAP || {};
             <input class="input" data-bilan="circonstances" value="${escapeHtml(bilan.circonstances)}" placeholder="Chute de sa hauteur, choc frontal 50 km/h..." />
           </div>
           <div class="field full">
-            <label>Plainte principale (OPQRST : Début, Qualité, Région, Sévérité, Temps)</label>
+            <label>Plainte principale (PQRST : Provoqué par, Qualité, Région, Sévérité, Temporalité)</label>
             <textarea class="textarea" data-bilan="opqrst" placeholder="Douleur thoracique rétrosternale en étau depuis 14h20, EVA 7/10...">${escapeHtml(bilan.opqrst)}</textarea>
           </div>
         </div>

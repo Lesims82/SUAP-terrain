@@ -6,7 +6,7 @@ window.SUAP = window.SUAP || {};
     { id: 'cpr', label: 'Métronome RCP' },
     { id: 'glasgow', label: 'EVDA / Glasgow' },
     { id: 'o2', label: 'Autonomie O₂' },
-    { id: 'malinas', label: 'Malinas' },
+    { id: 'accouchement', label: 'Accouchement' },
     { id: 'wallace', label: 'Wallace (Brûlure)' },
   ];
 
@@ -43,7 +43,6 @@ window.SUAP = window.SUAP || {};
     wakeLock: null,
     // Glasgow & EVDA
     evda: 'E',
-    gcsPed: false,
     gcsY: 4,
     gcsV: 5,
     gcsM: 6,
@@ -51,8 +50,6 @@ window.SUAP = window.SUAP || {};
     o2Volume: 5,
     o2Pressure: 150,
     o2Flow: 15,
-    // Malinas
-    malinas: [0, 0, 0, 0, 0],
     // Wallace
     wallaceSelected: {},
     wallaceExtraPalms: 0,
@@ -260,7 +257,7 @@ window.SUAP = window.SUAP || {};
     if (state.activeTool === 'cpr') renderCpr(body, container);
     else if (state.activeTool === 'glasgow') renderGlasgow(body, container);
     else if (state.activeTool === 'o2') renderO2(body, container);
-    else if (state.activeTool === 'malinas') renderMalinas(body, container);
+    else if (state.activeTool === 'accouchement') renderAccouchement(body);
     else if (state.activeTool === 'wallace') renderWallace(body, container);
     else if (state.activeTool === 'normes') renderNormes(body);
   }
@@ -329,10 +326,10 @@ window.SUAP = window.SUAP || {};
             </select>
           </div>
           <div class="field">
-            <label>Fréquence (100–120/min)</label>
+            <label>Fréquence (100–120/min · nouveau-né 120)</label>
             <select id="cpr-bpm-select" class="select">
               <option value="100" ${state.cprBpm === 100 ? 'selected' : ''}>100 /min</option>
-              <option value="110" ${state.cprBpm === 110 ? 'selected' : ''}>110 /min (Optimal)</option>
+              <option value="110" ${state.cprBpm === 110 ? 'selected' : ''}>110 /min</option>
               <option value="120" ${state.cprBpm === 120 ? 'selected' : ''}>120 /min</option>
             </select>
           </div>
@@ -369,6 +366,7 @@ window.SUAP = window.SUAP || {};
 
     body.querySelector('#cpr-mode-select').addEventListener('change', (e) => {
       state.cprMode = e.target.value;
+      if (state.cprMode === '3:1') state.cprBpm = 120; // p. 284
       state.cprBeatCount = 0;
       if (state.cprRunning) startCpr(rootContainer);
       else render(rootContainer);
@@ -390,9 +388,9 @@ window.SUAP = window.SUAP || {};
         } else if (type === 'relais') {
           state.cprEvents.unshift(`${t} — 🔄 Relais masseur effectué`);
         } else if (type === 'naloxone') {
-          state.cprEvents.unshift(`${t} — 💊 Administration Naloxone nasale (renouvelable / 3 min)`);
+          state.cprEvents.unshift(`${t} — 💊 Administration Naloxone nasale (renouvelable après 2 à 3 min)`);
         } else if (type === 'rosc') {
-          state.cprEvents.unshift(`${t} — ❤️ Signes de récupération (garder sur le dos, surveillance continue)`);
+          state.cprEvents.unshift(`${t} — ❤️ Signes de récupération (garder strictement allongée, surveillance continue)`);
           saveCprState();
           pauseCpr(rootContainer);
           return;
@@ -408,62 +406,44 @@ window.SUAP = window.SUAP || {};
   // -------------------------------------------------------------------------
   function renderGlasgow(body, rootContainer) {
     const total = state.gcsY + state.gcsV + state.gcsM;
-    const tone = total <= 8 ? 'danger' : total <= 12 ? 'warning' : 'success';
+    const tone = total > 12 ? 'success' : total === 3 ? 'danger' : 'warning';
     const verdict =
-      total <= 8
-        ? 'COMA GRAVE (≤ 8) — Protection VA + SMUR immédiat'
-        : total <= 12
-        ? 'Altération modérée (9–12) — Surveillance rapprochée + Avis médical'
-        : total < 15
-        ? 'Altération légère (13–14) — Surveillance + Avis médical'
-        : 'Conscience normale (15/15)';
+      total === 15
+        ? 'Parfaitement consciente (15)'
+        : total > 12
+        ? 'Résultat normal selon le référentiel (supérieur à 12)'
+        : total === 3
+        ? 'Coma aréactif (3)'
+        : 'Résultat anormal (12 ou moins) : fonction neurologique altérée, avis médical';
 
+    // Tableau 7, p. 97
     const eyes = [
       { v: 4, t: 'Spontanée' },
-      { v: 3, t: 'À la demande verbale / bruit' },
-      { v: 2, t: 'À la stimulation douloureuse' },
-      { v: 1, t: 'Aucune ouverture' },
+      { v: 3, t: 'À la demande' },
+      { v: 2, t: 'À la douleur' },
+      { v: 1, t: 'Aucune' },
+    ];
+    const verbal = [
+      { v: 5, t: 'Normale' },
+      { v: 4, t: 'Confuse' },
+      { v: 3, t: 'Paroles inappropriées' },
+      { v: 2, t: 'Sons incompréhensibles' },
+      { v: 1, t: 'Aucune' },
+    ];
+    const motor = [
+      { v: 6, t: 'Normale' },
+      { v: 5, t: 'Localise la douleur' },
+      { v: 4, t: 'Retrait à la douleur' },
+      { v: 3, t: 'Flexion anormale des membres' },
+      { v: 2, t: 'Extension anormale (extension, enroulement des membres)' },
+      { v: 1, t: 'Aucune' },
     ];
 
-    const verbal = state.gcsPed
-      ? [
-          { v: 5, t: 'Sourit, babille, suit du regard' },
-          { v: 4, t: 'Pleurs consolables' },
-          { v: 3, t: 'Pleurs persistants / gémit à la douleur' },
-          { v: 2, t: 'Agité, inconsolable' },
-          { v: 1, t: 'Aucune réponse vocale' },
-        ]
-      : [
-          { v: 5, t: 'Orientée, cohérente' },
-          { v: 4, t: 'Confuse, désorientée' },
-          { v: 3, t: 'Mots inappropriés' },
-          { v: 2, t: 'Sons incompréhensibles' },
-          { v: 1, t: 'Aucune réponse verbale' },
-        ];
-
-    const motor = state.gcsPed
-      ? [
-          { v: 6, t: 'Mouvements spontanés normaux' },
-          { v: 5, t: 'Retrait au toucher' },
-          { v: 4, t: 'Retrait à la douleur' },
-          { v: 3, t: 'Flexion anormale (décortication)' },
-          { v: 2, t: 'Extension anormale (décérébration)' },
-          { v: 1, t: 'Aucune réponse motrice' },
-        ]
-      : [
-          { v: 6, t: 'Obéit aux ordres simples' },
-          { v: 5, t: 'Orientée à la douleur (chasse la main)' },
-          { v: 4, t: 'Évitement / retrait à la douleur' },
-          { v: 3, t: 'Flexion anormale (décortication)' },
-          { v: 2, t: 'Extension anormale (décérébration)' },
-          { v: 1, t: 'Aucune réponse motrice' },
-        ];
-
     const evdaItems = [
-      { id: 'E', title: 'E — Éveillé', desc: 'Yeux ouverts, répond spontanément' },
-      { id: 'V', title: 'V — Voix', desc: 'Réagit uniquement à l’appel / ordre verbal' },
-      { id: 'D', title: 'D — Douleur', desc: 'Réagit uniquement à une pression à la base d’un ongle (aucune autre stimulation douloureuse)' },
-      { id: 'A', title: 'A — Aréactif', desc: 'Aucune réaction → Urgence vitale immédiate' },
+      { id: 'E', title: 'E — Éveillé', desc: 'Ouvre les yeux, répond et bouge spontanément' },
+      { id: 'V', title: 'V — Voix', desc: 'Ouvre les yeux, parle ou exécute un ordre simple seulement quand on le lui demande' },
+      { id: 'D', title: 'D — Douleur', desc: 'Réagit seulement à une pression sur la base d’un ongle (aucune autre stimulation)' },
+      { id: 'A', title: 'A — Aréactif', desc: 'Inerte : aucune réaction à la voix ni à la douleur' },
     ];
 
     body.innerHTML = `
@@ -487,10 +467,6 @@ window.SUAP = window.SUAP || {};
         <div class="card" style="display:flex; flex-direction:column; gap:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <h2 class="protocol-title">Score de Glasgow (GCS)</h2>
-            ${state.gcsPed ? '<span style="font-size:0.74rem; color:var(--text-muted);">Version pédiatrique absente du référentiel PSE 2026</span>' : ''}
-            <button id="gcs-ped-toggle" class="chip ${state.gcsPed ? 'active' : ''}">
-              ${state.gcsPed ? '👶 Mode Pédiatrique (< 2 ans)' : '🧑 Mode Adulte / Enfant'}
-            </button>
           </div>
 
           <div class="score-banner ${tone}">
@@ -554,10 +530,6 @@ window.SUAP = window.SUAP || {};
         render(rootContainer);
       })
     );
-    body.querySelector('#gcs-ped-toggle').addEventListener('click', () => {
-      state.gcsPed = !state.gcsPed;
-      render(rootContainer);
-    });
     body.querySelectorAll('[data-gcs-y]').forEach((b) =>
       b.addEventListener('click', () => {
         state.gcsY = Number(b.getAttribute('data-gcs-y'));
@@ -582,33 +554,35 @@ window.SUAP = window.SUAP || {};
   // 3. AUTONOMIE O₂ & ÉCHELLE DGSCGC 2026 (LOGI/07)
   // -------------------------------------------------------------------------
   function renderO2(body, rootContainer) {
-    const usablePressure = Math.max(0, state.o2Pressure - 10); // Marge de sécurité 10 bars
-    const totalLitersUsable = usablePressure * state.o2Volume;
-    const rawLiters = state.o2Pressure * state.o2Volume;
-    const minsUsable = state.o2Flow > 0 ? Math.floor(totalLitersUsable / state.o2Flow) : 0;
-    const minsRaw = state.o2Flow > 0 ? Math.floor(rawLiters / state.o2Flow) : 0;
-
-    const hours = Math.floor(minsUsable / 60);
-    const remMins = minsUsable % 60;
-    const durationStr = hours > 0 ? `${hours}h ${String(remMins).padStart(2, '0')} min` : `${minsUsable} min`;
-    const tone = minsUsable < 15 ? 'danger' : minsUsable < 30 ? 'warning' : 'success';
+    // p. 111 : quantité (L) = pression (bar) × volume (L) ; durée = quantité / débit
+    const o2Calc = () => {
+      const liters = state.o2Pressure * state.o2Volume;
+      const mins = state.o2Flow > 0 ? Math.floor(liters / state.o2Flow) : 0;
+      const h = Math.floor(mins / 60);
+      return {
+        duration: h > 0 ? `${h}h ${String(mins % 60).padStart(2, '0')} min` : `${mins} min`,
+        sub: `${liters} L = ${state.o2Pressure} bar × ${state.o2Volume} L, à ${state.o2Flow} L/min`,
+      };
+    };
+    const o2 = o2Calc();
 
     body.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div class="card" style="display:flex; flex-direction:column; gap:12px;">
           <h2 class="protocol-title">Calculateur d’Autonomie Bouteille O₂</h2>
 
-          <div id="o2-banner" class="score-banner ${tone}">
+          <div class="score-banner">
             <div>
               <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:var(--text-muted);">
-                Autonomie utile (marge 10 bar)
+                Autonomie jusqu’à bouteille vide
               </div>
               <div id="o2-sub" style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">
-                Total brut : ${minsRaw} min (${rawLiters} L) · Utile : ${totalLitersUsable} L
+                ${o2.sub}
               </div>
             </div>
-            <div id="o2-duration" class="score-big">${durationStr}</div>
+            <div id="o2-duration" class="score-big">${o2.duration}</div>
           </div>
+          <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">Aucune réserve n’est déduite : prévois de changer la bouteille avant.</p>
 
           <div class="field-grid">
             <div class="field full">
@@ -633,7 +607,7 @@ window.SUAP = window.SUAP || {};
           </div>
 
           <div class="chips-row">
-            ${[3, 6, 9, 12, 15]
+            ${[2, 6, 9, 12, 15]
               .map(
                 (f) =>
                   `<button class="chip ${state.o2Flow === f ? 'active' : ''}" data-o2-preset="${f}">${f} L/min</button>`
@@ -643,7 +617,7 @@ window.SUAP = window.SUAP || {};
         </div>
 
         <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-          <div class="section-label"><span>Échelle officielle O₂ — Fiche 07 (Juillet 2026)</span></div>
+          <div class="section-label"><span>Débits par dispositif (PSE 2026, p. 115)</span></div>
           ${window.SUAP.CONSTANTES.oxygenScale
             .map(
               (s) => `
@@ -657,26 +631,15 @@ window.SUAP = window.SUAP || {};
           `
             )
             .join('')}
+          <p style="margin:0; font-size:0.82rem;"><strong>Objectifs :</strong> SpO₂ 94 à 98 % (adulte, enfant, nourrisson) · 89 à 94 % chez l’insuffisant respiratoire chronique.</p>
         </div>
       </div>
     `;
 
     function updateO2Result() {
-      const uP = Math.max(0, state.o2Pressure - 10);
-      const tLU = uP * state.o2Volume;
-      const rL = state.o2Pressure * state.o2Volume;
-      const mU = state.o2Flow > 0 ? Math.floor(tLU / state.o2Flow) : 0;
-      const mR = state.o2Flow > 0 ? Math.floor(rL / state.o2Flow) : 0;
-      const h = Math.floor(mU / 60);
-      const rM = mU % 60;
-      const dStr = h > 0 ? `${h}h ${String(rM).padStart(2, '0')} min` : `${mU} min`;
-      const t = mU < 15 ? 'danger' : mU < 30 ? 'warning' : 'success';
-      const banner = body.querySelector('#o2-banner');
-      const sub = body.querySelector('#o2-sub');
-      const dur = body.querySelector('#o2-duration');
-      if (banner) banner.className = `score-banner ${t}`;
-      if (sub) sub.textContent = `Total brut : ${mR} min (${rL} L) · Utile : ${tLU} L`;
-      if (dur) dur.textContent = dStr;
+      const r = o2Calc();
+      body.querySelector('#o2-sub').textContent = r.sub;
+      body.querySelector('#o2-duration').textContent = r.duration;
       body.querySelectorAll('[data-o2-preset]').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.getAttribute('data-o2-preset')) === state.o2Flow);
       });
@@ -706,70 +669,42 @@ window.SUAP = window.SUAP || {};
   }
 
   // -------------------------------------------------------------------------
-  // 4. SCORE DE MALINAS (ACCOUCHEMENT — LOGI/13)
+  // 4. ACCOUCHEMENT : ÉLÉMENTS À TRANSMETTRE (LOGI/13, p. 280-281)
   // -------------------------------------------------------------------------
-  function renderMalinas(body, rootContainer) {
-    const criteria = [
-      { name: 'Parité (nombre de grossesses antérieures)', opts: ['1re grossesse (0)', '2e grossesse (1)', '≥ 3e grossesse (2)'] },
-      { name: 'Durée du travail', opts: ['< 3 heures (0)', '3 à 5 heures (1)', '> 6 heures (2)'] },
-      { name: 'Durée des contractions', opts: ['< 1 minute (0)', '1 minute (1)', '> 1 minute (2)'] },
-      { name: 'Intervalle entre contractions', opts: ['> 5 minutes (0)', '3 à 5 minutes (1)', '< 3 minutes (2)'] },
-      { name: 'Perte des eaux', opts: ['Non (0)', 'Récente < 1 h (1)', 'Ancienne > 1 h (2)'] },
+  function renderAccouchement(body) {
+    const items = [
+      'Date et lieu prévus pour l’accouchement',
+      'Contractions : début, durée, intervalle',
+      'Perte des eaux : heure, liquide transparent, trouble ou sanglant',
+      'Perte de sang',
+      'La mère sent le bébé bouger',
+      'Grossesse suivie ou non',
+      'Problèmes : malformation, diabète, hypertension, œdèmes',
+      'Grossesse simple ou multiple',
+      'Accouchement prévu : voie basse ou césarienne ; présentation tête, siège ou épaule',
+      'Accouchements déjà réalisés et leur déroulement',
     ];
-
-    const score = state.malinas.reduce((a, b) => a + b, 0);
-    const tone = score >= 5 ? 'danger' : score >= 3 ? 'warning' : 'success';
-    const verdict =
-      score >= 5
-        ? 'ACCOUCHEMENT IMMINENT (≥ 5) — Ne pas transporter ! Préparer l’accouchement sur place + SMUR.'
-        : 'Score < 5 — Avis médical SAMU pour transport maternité (décubitus latéral gauche) sauf envie irrépressible de pousser.';
-
     body.innerHTML = `
       <div class="card" style="display:flex; flex-direction:column; gap:12px;">
-        <h2 class="protocol-title">Score de Malinas — Accouchement Inopiné</h2>
-        <span style="font-size:0.74rem; color:var(--text-muted);">Score absent du référentiel PSE 2026 : aide à la transmission, l’avis médical décide.</span>
-
-        <div class="score-banner ${tone}">
-          <div style="font-size:0.86rem; font-weight:700;">${verdict}</div>
-          <div class="score-big">${score}/10</div>
+        <h2 class="protocol-title">Accouchement inopiné</h2>
+        <div class="alert-box alert-danger">
+          <h4>Accouchement imminent si</h4>
+          <p style="margin:0;"><strong>Envie irrépressible de pousser</strong> après la rupture de la poche des eaux, ou <strong>tête visible à la vulve</strong>.</p>
         </div>
-
-        ${criteria
+        <p style="margin:0; font-size:0.86rem;">Installer sur le côté, de préférence gauche. Jamais sur le dos.</p>
+        <div class="section-label"><span>À recueillir, puis demander un avis médical</span></div>
+        ${items
           .map(
-            (c, idx) => `
-          <div>
-            <div class="section-label"><span>${c.name}</span><span>${state.malinas[idx]} pt</span></div>
-            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
-              ${c.opts
-                .map(
-                  (label, val) => `
-                <button class="option-btn ${state.malinas[idx] === val ? 'selected' : ''}" style="justify-content:center; text-align:center; font-size:0.78rem; padding:8px 6px;" data-mal-idx="${idx}" data-mal-val="${val}">
-                  ${label}
-                </button>
-              `
-                )
-                .join('')}
-            </div>
-          </div>
-        `
+            (t) => `
+          <label class="option-btn" style="justify-content:flex-start; gap:10px; cursor:pointer;">
+            <input type="checkbox" style="width:20px; height:20px; flex:none;" />
+            <span>${t}</span>
+          </label>`
           )
           .join('')}
-
-        <div class="alert-box alert-danger">
-          <h4>⚠️ Règle absolue terrain</h4>
-          <p style="margin:0;">Quelle que soit la valeur du score : <strong>envie irrépressible de pousser</strong> ou <strong>tête visible à la vulve</strong> = accouchement sur place immédiat !</p>
-        </div>
+        <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">Référentiel PSE juillet 2026, p. 280-281. Il ne contient pas de score de Malinas.</p>
       </div>
     `;
-
-    body.querySelectorAll('[data-mal-idx]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const idx = Number(b.getAttribute('data-mal-idx'));
-        const val = Number(b.getAttribute('data-mal-val'));
-        state.malinas[idx] = val;
-        render(rootContainer);
-      })
-    );
   }
 
   // -------------------------------------------------------------------------
@@ -792,10 +727,10 @@ window.SUAP = window.SUAP || {};
     const tone = total >= 20 ? 'danger' : total >= 10 ? 'warning' : 'success';
     const verdict =
       total >= 20
-        ? 'BRÛLURE GRAVE ADULTE (≥ 20 %) — Avis SMUR urgent, attention au risque d’hypothermie au refroidissement !'
+        ? 'Surface trop étendue pour refroidir, à tout âge'
         : total >= 10
-        ? 'BRÛLURE GRAVE ENFANT / SUJET ÂGÉ (≥ 10 %) — Avis médical urgent.'
-        : 'Surface < 10 % (vérifier si localisation grave : face, mains, pieds, périnée, articulations, circulaire).';
+        ? 'Refroidissement : possible chez l’adulte, pas chez l’enfant ou le nourrisson'
+        : 'Surface compatible avec le refroidissement, à tout âge';
 
     body.innerHTML = `
       <div class="card" style="display:flex; flex-direction:column; gap:12px;">
@@ -808,6 +743,8 @@ window.SUAP = window.SUAP || {};
           <div style="font-size:0.84rem; font-weight:700;">${verdict}</div>
           <div class="score-big">${total}%</div>
         </div>
+        <p style="margin:0; font-size:0.8rem;">Refroidir seulement si, en plus : victime consciente, pas de détresse circulatoire, brûlure de moins de 30 minutes.</p>
+        <p style="margin:0; font-size:0.8rem;"><strong>Grave quelle que soit la surface :</strong> cloques plus grandes que la moitié de la paume, aspect blanchâtre ou noirâtre, circulaire, visage, cou, mains, articulations, orifices naturels, rougeur étendue chez l’enfant, origine chimique, électrique ou radiologique.</p>
 
         <div class="wallace-grid">
           ${zones
@@ -826,7 +763,7 @@ window.SUAP = window.SUAP || {};
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <div>
               <div style="font-weight:800; font-size:0.86rem;">Petites surfaces (Paume + doigts victime = 1%)</div>
-              <div style="font-size:0.76rem; color:var(--text-muted);">Utile chez l’enfant ou pour ajuster finement</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">Quel que soit l’âge : à privilégier chez l’enfant</div>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
               <button id="palm-minus" class="icon-btn">−</button>
@@ -835,6 +772,7 @@ window.SUAP = window.SUAP || {};
             </div>
           </div>
         </div>
+        <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">Le référentiel PSE 2026 cite la règle de Wallace pour l’adulte (p. 202) sans donner les pourcentages par zone : ceux affichés ici viennent de la règle de Wallace usuelle.</p>
       </div>
     `;
 
@@ -864,13 +802,11 @@ window.SUAP = window.SUAP || {};
   // 6. NORMES CONSTANTES PAR ÂGE
   // -------------------------------------------------------------------------
   function renderNormes(body) {
-    // * = valeur absente du référentiel PSE juillet 2026
-    const star = (n, field) => (n.notInReferentiel.includes(field) ? ' *' : '');
     body.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div class="section-label"><span>Constantes & Paramètres RCP par âge</span></div>
         <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">
-          Référentiel PSE juillet 2026 (p. 83, 88, 139), sauf les valeurs marquées * : repères absents de ce référentiel, à confirmer avec ton SDIS.
+          Référentiel PSE juillet 2026, p. 83, 88, 91, 136, 139, 142, 166, 169 et 284. Il ne donne ni seuil d’alerte par âge ni chiffre de pression artérielle chez l’enfant.
         </p>
         ${window.SUAP.CONSTANTES.ageNorms
           .map(
@@ -879,7 +815,7 @@ window.SUAP = window.SUAP || {};
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div>
                 <h3 class="protocol-title" style="font-size:1rem;">${n.label}</h3>
-                <span style="font-size:0.78rem; color:var(--text-muted);">${n.ageRange} · Poids approx. ${n.weightApprox}</span>
+                <span style="font-size:0.78rem; color:var(--text-muted);">Compressions : ${n.cprDepth}</span>
               </div>
               <span class="badge badge-danger">${n.cprRatio}</span>
             </div>
@@ -887,22 +823,22 @@ window.SUAP = window.SUAP || {};
               <div class="metric-box">
                 <div class="metric-label">FR normale</div>
                 <div class="metric-value">${n.frNormal}</div>
-                <div style="font-size:0.7rem; color:var(--amber);">${n.frAlert}${star(n, 'frAlert')}</div>
+                <div style="font-size:0.7rem; color:var(--amber);">${n.frAlert}</div>
               </div>
               <div class="metric-box">
                 <div class="metric-label">FC normale</div>
                 <div class="metric-value">${n.fcNormal}</div>
-                <div style="font-size:0.7rem; color:var(--red);">${n.fcAlert}${star(n, 'fcAlert')}</div>
+                <div style="font-size:0.7rem; color:var(--red);">${n.fcAlert}</div>
               </div>
               <div class="metric-box">
                 <div class="metric-label">Pression Artérielle</div>
-                <div class="metric-value">${n.pasNormal}${star(n, 'pasNormal')}</div>
-                <div style="font-size:0.7rem; color:var(--red);">Alerte ${n.pasAlert}${star(n, 'pasAlert')}</div>
+                <div class="metric-value">${n.pasNormal}</div>
+                <div style="font-size:0.7rem; color:var(--red);">${n.pasAlert}</div>
               </div>
               <div class="metric-box info">
-                <div class="metric-label">Ventil. seule</div>
+                <div class="metric-label">Insufflations seules</div>
                 <div class="metric-value">${n.ventilationSeule}</div>
-                <div style="font-size:0.7rem; color:var(--text-muted);">O₂ ACR : ${n.o2Acr}</div>
+                <div style="font-size:0.7rem; color:var(--text-muted);">ACR : ${n.o2Acr}</div>
               </div>
             </div>
           </div>

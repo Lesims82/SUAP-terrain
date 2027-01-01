@@ -106,8 +106,8 @@ window.SUAP = window.SUAP || {};
     tique: ['morsure', 'tire-tique', 'plaie'],
 
     // Circonstancielles & Accouchement & Intox
-    accouchement: ['malinas', 'enceinte', 'cordon', 'nouveau-ne', 'bebe', 'kit accouchement'],
-    enceinte: ['accouchement', 'malinas', 'vaginale', 'cote', 'thoraciques'],
+    accouchement: ['enceinte', 'cordon', 'nouveau-ne', 'bebe', 'kit accouchement'],
+    enceinte: ['accouchement', 'vaginale', 'cote', 'thoraciques'],
     malinas: ['accouchement', 'contractions', 'enceinte'],
     bebe: ['nouveau-ne', 'nourrisson', 'accouchement', 'normes', 'pediatrie'],
     enfant: ['nourrisson', 'pediatrie', 'normes', '15:2', 'bavu'],
@@ -138,7 +138,7 @@ window.SUAP = window.SUAP || {};
     ecrasement: ['compression', '4h', 'garrot'],
     novi: ['nombreuses victimes', 'triage', 'reperage', 'noir', 'rouge', 'jaune', 'vert', 'prv'],
     triage: ['novi', 'nombreuses victimes', 'reperage'],
-    surveillance: ['5 min', '10 à 15 min', 'transporter', 'evacuation', 'defusing'],
+    surveillance: ['5 min', '10 à 15 min', 'transporter', 'evacuation', 'debriefing'],
 
     // Matériel / Inventaire Mon Centre
     vsav: ['sac o2', 'pharmacie', 'inventaire', 'lot o2', 'mon centre'],
@@ -171,21 +171,21 @@ window.SUAP = window.SUAP || {};
     },
     {
       id: 'glasgow',
-      title: 'Score EVDA & Glasgow (Adulte / Pédiatrique)',
+      title: 'Score EVDA & Glasgow',
       subtitle: 'Évaluation neurologique Y · V · M (/15) et EVDA',
-      keywords: ['glasgow', 'gcs', 'evda', 'neuro', 'conscience', 'coma', 'yeux', 'verbal', 'moteur', 'pediatrique', 'tc', 'trauma cranien'],
+      keywords: ['glasgow', 'gcs', 'evda', 'neuro', 'conscience', 'coma', 'yeux', 'verbal', 'moteur', 'tc', 'trauma cranien'],
     },
     {
       id: 'o2',
-      title: 'Calculateur Autonomie Bouteille O₂ & Échelle 2026',
-      subtitle: 'B2 · B5 · B15 · B20 (marge 10 bar) · Cibles 94–98% / IRC 89–94%',
+      title: 'Calculateur Autonomie Bouteille O₂ & Débits',
+      subtitle: '2 · 5 · 11 · 15 L · Cibles 94–98% / IRC 89–94%',
       keywords: ['o2', 'oxygene', 'autonomie', 'bouteille', 'b5', 'b15', 'b2', 'pression', 'bar', 'debit', 'mhc', 'lunettes', 'masque', 'irc', 'bpco'],
     },
     {
-      id: 'malinas',
-      title: 'Score de Malinas — Accouchement Inopiné',
-      subtitle: 'Parité, travail, contractions, perte des eaux (seuil ≥ 5 = sur place)',
-      keywords: ['malinas', 'accouchement', 'enceinte', 'contractions', 'bebe', 'perte des eaux', 'maternite', 'score'],
+      id: 'accouchement',
+      title: 'Accouchement — Éléments à recueillir',
+      subtitle: 'Signes d’accouchement imminent et liste à transmettre au médecin',
+      keywords: ['malinas', 'accouchement', 'enceinte', 'contractions', 'bebe', 'perte des eaux', 'maternite', 'imminent'],
     },
     {
       id: 'wallace',
@@ -200,6 +200,7 @@ window.SUAP = window.SUAP || {};
     garrot: 'logi-03',
     naloxone: 'logi-13:sub:1',
     rachis: 'logi-11',
+    convulsion: 'logi-12:sub:1',
   };
 
   const POPULAR_SUGGESTIONS = [
@@ -209,7 +210,7 @@ window.SUAP = window.SUAP || {};
     { label: 'AVC / FAST', query: 'avc' },
     { label: 'Hypoglycémie', query: 'hypo' },
     { label: 'Brûlure / Wallace', query: 'brulure' },
-    { label: 'Accouchement / Malinas', query: 'malinas' },
+    { label: 'Accouchement', query: 'accouchement' },
     { label: 'Sac O₂ (VSAV)', query: 'sac o2' },
   ];
 

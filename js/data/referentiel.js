@@ -24,16 +24,16 @@ window.SUAP.PROTOCOLS = [
     regards: ['1er regard', '2e regard', '3e regard', '4e regard'],
     quickAccess: true,
     summary:
-      'Trame universelle DGSCGC juillet 2026 : 1er regard (sécurité/NOVI), 2e regard (détresses vitales), 3e regard (apprécier), 4e regard (mesurer/compléter) puis surveillance et transport.',
+      'Trame du bilan (PSE juillet 2026) : 1er regard (sécurité/NOVI), 2e regard (détresses vitales), 3e regard (apprécier), 4e regard (mesurer/compléter) puis surveillance et transport.',
     keywords: [
       'logi 00', 'general', 'processus', 'bilan', '1er regard', '2e regard', '3e regard', '4e regard',
-      'opqrst', 'mhtaf', 'fast', 'evs', 'intervention', 'trame',
+      'pqrst', 'mhtaf', 'fast', 'evs', 'intervention', 'trame',
     ],
     keyMetrics: [
       { label: '1er Regard', value: 'Sécurité / NOVI', tone: 'warning' },
       { label: '2e Regard', value: 'Hémor. / VA / Consc. / Respi', tone: 'danger' },
       { label: '3e Regard', value: 'Apprécier R · C · N', tone: 'danger' },
-      { label: '4e Regard', value: 'Mesurer + OPQRST / MHTAF', tone: 'info' },
+      { label: '4e Regard', value: 'Mesurer + PQRST / MHTAF', tone: 'info' },
     ],
     flowLinks: [
       { code: '01', targetId: 'logi-01', label: '01 · Sécuriser l’intervention', regard: '1er' },
@@ -88,14 +88,16 @@ window.SUAP.PROTOCOLS = [
         badge: '4👁',
         details: [
           'Mesurer les fonctions vitales : Respiration (FR, SpO₂), Circulation (FC, PA, TRC), Neurologique (EVDA / Glasgow, pupilles).',
-          'Compléter le bilan : glycémie ou température, interrogatoire (mécanisme, OPQRST, MHTAF), examen lésionnel, scores et échelles (FAST, EVS…).',
+          'Interrogatoire : mécanisme ou histoire, plainte en PQRST (Provoqué par, Qualité, Région, Sévérité, Temporalité), antécédents en MHTAF (Médicaux et chirurgicaux, Hospitalisations, Traitements, Allergies, Facteurs de risques).',
+          'Examen : plaies, brûlures, contusions, hématomes, gonflements, écoulements, déformations. Selon le contexte : glycémie, température, scores et échelles (FAST, EVS…).',
+          'Les signes cliniques priment sur les chiffres des appareils. Transmettre au médecin régulateur sans interpréter.',
           '[08 - Mettre en position d’attente] puis adapter la conduite à tenir : [09 Plaie], [10 Brûlure], [11 Traumatisme], [12 Malaise], [13 Atteinte circonstancielle].',
           'Enchaîner sur [14 - Surveiller] puis sur ordre d’évacuation : [14 - Transporter la victime sous surveillance].',
         ],
       },
     ],
     redFlags: [
-      'Pour toute intervention, la logique est toujours la même : on retrouve toujours les mêmes sous-processus.',
+      'La numérotation des fiches (00 à 14) est un classement propre à l’appli : elle ne figure pas dans les Références techniques. Le bouton 📖 ouvre le texte officiel.',
       'En cas de texte juridique ou d’ambiguïté, les textes officiels des références techniques nationales priment toujours sur ces fiches réflexes (DGSCGC juillet 2026).',
     ],
   },
@@ -121,7 +123,7 @@ window.SUAP.PROTOCOLS = [
     ],
     keyMetrics: [
       { label: 'Balisage AVP', value: '150 à 200 m', tone: 'warning' },
-      { label: 'Clé électronique', value: 'Éloigner ≥ 5 m', tone: 'info' },
+      { label: 'Clé électronique', value: 'À plus de 5 m', tone: 'info' },
       { label: 'Dégagement', value: 'Réel · Immédiat · Vital', tone: 'danger' },
     ],
     steps: [
@@ -143,27 +145,28 @@ window.SUAP.PROTOCOLS = [
         title: 'Accident électrique',
         badge: 'PSE2',
         bullets: [
-          'Ne pas toucher la victime si elle est encore en contact avec l’électricité.',
-          'Couper le courant (disjoncteur ou débrancher l’appareil) avant de vous approcher.',
-          'Rester à distance d’un câble électrique au sol et attendre les équipes spécialisées.',
+          'Victime en contact avec l’électricité (direct, eau, métal) : faire écarter tout le monde, interdire de la toucher.',
+          'Couper le courant (disjoncteur) ou débrancher l’appareil ; ne pas approcher avant d’être certain que l’alimentation est coupée.',
+          'Câble au sol, basse ou haute tension : ne pas s’approcher, attendre les équipes spécialisées.',
         ],
       },
       {
         title: 'Monoxyde de carbone (CO)',
         badge: 'PSE2',
         bullets: [
-          'Faire évacuer les personnes immédiatement.',
-          'Rassembler les personnes à l’air libre.',
-          'Alerter et attendre les secours spécialisés.',
+          'Faire évacuer les personnes du local et les rassembler.',
+          'Alerter immédiatement les sapeurs-pompiers (détecteurs) et attendre en sécurité.',
         ],
       },
       {
         title: 'Accident de la route (AVP)',
         badge: 'PSE2',
         bullets: [
-          'Se garer (avant ou après), baliser la zone 150 à 200 m en amont et en aval (gyrophares, triangles, gilet, lampes, feux…).',
-          'Rester à distance si danger ; préparer un extincteur et l’utiliser en cas de départ de feu.',
-          'Couper le contact ou éloigner la clé électronique de 5 m au moins.',
+          'Feux de détresse dès l’approche, ralentir. Véhicule avec signalisation : se garer en amont, en protection ; sinon, se garer après l’accident. Gilet haute visibilité avant de descendre.',
+          'Baliser de part et d’autre, à 150 à 200 m.',
+          'Interdire toute approche si un danger persiste ; ne pas fumer ni laisser fumer.',
+          'Feu naissant dans un compartiment moteur : extincteur ou terre.',
+          'Couper le contact de chaque véhicule accidenté ; clé ou carte à distance : l’éloigner à plus de 5 mètres.',
           'Serrer le frein à main ou caler le véhicule.',
         ],
       },
@@ -171,30 +174,31 @@ window.SUAP.PROTOCOLS = [
         title: 'Incendie & Local enfumé',
         badge: 'PSE2',
         bullets: [
-          'Incendie : alerter et appliquer consignes, évacuer/guider (fermer portes, alarme), se baisser proche du sol, ne pas s’engager si fumée ou feu.',
-          'Local enfumé : dégager d’urgence la victime uniquement si elle est visible et si les capacités du sauveteur sont suffisantes ; sinon informer les secours.',
+          'Incendie : alerter, appliquer les consignes (évacuation ou confinement), fermer chaque porte derrière soi, se baisser au plus près du sol, jamais d’ascenseur ni de monte-charge.',
+          'Ne pas s’engager dans un local ou un escalier enfumé, ne pas pénétrer dans un local en feu.',
+          'Victime dans un local enfumé : la dégager seulement si elle est visible depuis l’entrée, si les capacités du sauveteur suffisent, si les lieux s’y prêtent, et en retenant sa respiration. Sinon, informer immédiatement les sapeurs-pompiers.',
         ],
       },
       {
         title: 'Fuite de gaz & Substances dangereuses',
         badge: 'PSE2',
         bullets: [
-          'Fuite de gaz : rester à distance, ne pas pénétrer dans le local, empêcher l’accès, ne pas provoquer d’étincelle.',
-          'Substances dangereuses : rester en amont et à distance de la fuite, empêcher d’approcher, interdire de fumer, transmettre le panneau de danger.',
-          'Environnement toxique : assurer la sécurité avant toute chose et pour tous.',
+          'Fuite de gaz : ne pas pénétrer dans le local, rester à distance, empêcher l’accès, ne pas provoquer d’étincelle (interrupteur, sonnerie, lampe, téléphone).',
+          'Substances dangereuses : rester à distance et en amont par rapport au vent, écarter les témoins, interdire de fumer, alerter et indiquer le panneau de danger.',
+          'Environnement toxique : se protéger en restant à distance, puis soustraire la victime le plus rapidement possible.',
         ],
       },
       {
         title: 'Vêtements en feu & Violence / Terrorisme',
         badge: 'PSE2 / PSC',
         bullets: [
-          'Vêtements en feu (PSE2) : allonger rapidement la victime au sol, éteindre les flammes ou les étouffer avec une couverture.',
-          'Violence ou terrorisme (PSC) : 1. S’échapper · 2. Si impossible, s’enfermer et se barricader · 3. Si impossible, résister.',
+          'Vêtements en feu (PSE2) : allonger la victime au sol le plus vite possible, éteindre les flammes ou à défaut les étouffer (couverture ou manteau, à retirer dès les flammes éteintes).',
+          'Violence ou terrorisme (recueil PSC, absent du référentiel PSE) : 1. S’échapper · 2. Si impossible, s’enfermer et se barricader · 3. Si impossible, résister.',
         ],
       },
     ],
     redFlags: [
-      'Ne jamais s’exposer à un danger non contrôlé : un secouriste victime aggrave la situation.',
+      'Dégagement d’urgence : la victime doit être hors de danger en quelques secondes, avec une prise de risque minimale pour le sauveteur.',
     ],
   },
 
@@ -235,7 +239,7 @@ window.SUAP.PROTOCOLS = [
         critical: true,
         details: [
           'Décès ne fait pas de doute (tête séparée du tronc, victime déchiquetée/démembrée, raideur cadavérique) ? → NOIR (Ne pas déplacer).',
-          'Hémorragie ? Si OUI → Traiter l’hémorragie (garrot/compression rapide) → ROUGE (couvrir si possible, laisser sur place).',
+          'Hémorragie ? Si OUI → Traiter l’hémorragie → ROUGE (couvrir si possible, laisser sur place).',
           'Perte de connaissance ? Si OUI → LVA → Respire ? OUI = PLS + ROUGE (couvrir, laisser sur place) | NON = NOIR (ne pas déplacer).',
         ],
       },
@@ -257,16 +261,16 @@ window.SUAP.PROTOCOLS = [
     ],
     subCards: [
       {
-        title: 'NOIR — Décédée / Dépassée',
+        title: 'NOIR',
         badge: 'NOIR',
         tone: 'dark',
         bullets: [
-          'Victime dont le décès ne fait aucun doute (décapitation, démembrement, raideur cadavérique).',
+          'Victime dont le décès ne fait aucun doute (tête séparée du tronc, victime déchiquetée ou démembrée, raideur cadavérique).',
           'Victime qui a perdu connaissance et ne respire pas après LVA. NE PAS DÉPLACER.',
         ],
       },
       {
-        title: 'ROUGE — Urgence Absolue',
+        title: 'ROUGE',
         badge: 'ROUGE',
         tone: 'danger',
         bullets: [
@@ -275,7 +279,7 @@ window.SUAP.PROTOCOLS = [
         ],
       },
       {
-        title: 'JAUNE — Urgence Relative',
+        title: 'JAUNE',
         badge: 'JAUNE',
         tone: 'warning',
         bullets: [
@@ -283,7 +287,7 @@ window.SUAP.PROTOCOLS = [
         ],
       },
       {
-        title: 'VERT — Impliquée / Valide',
+        title: 'VERT',
         badge: 'VERT',
         tone: 'success',
         bullets: [
@@ -292,7 +296,7 @@ window.SUAP.PROTOCOLS = [
       },
     ],
     redFlags: [
-      'Ne pas s’attarder sur une réanimation en phase de repérage initial NOVI : priorité à l’identification rapide et aux gestes salvateurs immédiats (garrot, LVA/PLS).',
+      'Repérage très rapide : une victime qui ne respire pas après LVA est classée NOIR, puis on passe à la victime suivante.',
     ],
   },
 
@@ -327,18 +331,19 @@ window.SUAP.PROTOCOLS = [
         title: '1. Hémorragie EXTERNE — Stopper le saignement',
         critical: true,
         details: [
-          'Se protéger du sang (gants) et écarter les vêtements pour visualiser la plaie.',
-          'Compression possible ? OUI → Compression manuelle directe.',
+          'Se protéger du sang (gants) et, si nécessaire, écarter les vêtements pour constater l’hémorragie.',
+          'Compression possible ? OUI → demander à la victime de comprimer elle-même, ou à défaut comprimer à sa place.',
           '• Si efficace et besoin de se libérer → Pansement compressif.',
           '• Si compression manuelle ou pansement compressif INEFFICACE, ou compression IMPOSSIBLE :',
           '  → Zone garrottable (membre) : poser un GARROT entre la plaie et la racine du membre, idéalement à 5 à 7 cm de la plaie, JAMAIS sur une articulation (noter l’heure exacte).',
           '  → Zone NON garrottable (aisselle, aine, fesses, cou, tête) : Gaze imbibée de substance hémostatique (SH) au contact du saignement, pression 3 minutes minimum et jusqu’à l’arrêt, puis Pansement compressif. Noter l’heure, le nombre et la localisation.',
+          'Fracture ouverte ou corps étranger : ne toucher ni à l’os ni au corps étranger ; si le saignement reste important et massif, poser un garrot.',
         ],
       },
       {
         title: '2. Limiter les conséquences & Surveiller',
         details: [
-          'Allonger la victime et la RÉCHAUFFER (lutte active contre l’hypothermie).',
+          'Allonger la victime et la RÉCHAUFFER (l’hypothermie aggrave son état).',
           'Surveiller l’apparition de signes de détresse circulatoire [Fiche 07] et contrôler en permanence l’efficacité de l’arrêt du saignement.',
           'En cas de reprise d’une hémorragie externe → reprendre immédiatement la boucle d’arrêt d’hémorragie.',
         ],
@@ -349,8 +354,8 @@ window.SUAP.PROTOCOLS = [
         title: 'Extériorisée — Bouche',
         badge: 'PSE1',
         bullets: [
-          'Allonger sur le côté.',
-          'Si ne supporte pas la position allongée ou en cas de détresse respiratoire : position assise.',
+          'Allonger sur le côté, de préférence strictement à l’horizontale.',
+          'Si elle ne supporte pas d’être allongée ou en cas de détresse respiratoire : sur le côté, demi-assise.',
         ],
       },
       {
@@ -362,7 +367,8 @@ window.SUAP.PROTOCOLS = [
         title: 'Extériorisée — Nez',
         badge: 'PSE1',
         bullets: [
-          'Choc minime : asseoir tête penchée en avant, moucher fortement le nez, comprimer les narines 10 minutes. Si pas d’arrêt → avis médical.',
+          'Choc minime : asseoir tête penchée en avant (ne jamais l’allonger), faire se moucher vigoureusement, puis comprimer les deux narines 10 minutes sans relâcher.',
+          'Avis médical si : pas d’arrêt ou reprise, survenue après une chute ou un coup, prise de médicaments (surtout ceux qui augmentent les saignements).',
           'Choc violent : conduite à tenir d’un traumatisme de la face.',
         ],
       },
@@ -371,25 +377,26 @@ window.SUAP.PROTOCOLS = [
         badge: 'PSE1',
         bullets: [
           'Allonger (si grossesse, de préférence sur le côté gauche).',
-          'Vérifier la couleur de l’écoulement et interroger : grossesse en cours, antécédents de grossesse pathologique.',
+          'Noter la couleur de l’écoulement (rouge, marron, clair ou trouble) et rechercher : grossesse, antécédents de grossesse pathologique (diabète, hypertension…).',
           'Proposer de placer entre les cuisses des serviettes ou pansements absorbants.',
         ],
       },
       {
-        title: 'Extériorisée — Anale',
+        title: 'Extériorisée — Anale et autres (urinaire…)',
         badge: 'PSE1',
         bullets: [
           'Allonger la victime.',
-          'Proposer de placer entre les fesses des serviettes ou pansements absorbants.',
+          'Saignement anal : proposer de placer entre les fesses des serviettes ou pansements absorbants.',
         ],
       },
     ],
     redFlags: [
-      'Noter systématiquement l’heure de pose du garrot et le laisser visible.',
-      'Surveiller toute reprise de saignement et l’apparition d’un état de choc.',
+      'Garrot : noter lisiblement l’heure de pose et vérifier régulièrement son efficacité si la victime est recouverte.',
+      'Saignement persistant sous garrot : le resserrer ; si insuffisant, second garrot entre le premier et la racine du membre et/ou gaze hémostatique + pansement compressif.',
+      'Surveiller toute reprise de saignement et l’apparition d’une détresse circulatoire.',
     ],
     neverDo: [
-      'Ne jamais desserrer un garrot une fois serré sans ordre médical.',
+      'Ne jamais desserrer un garrot sans ordre d’un médecin.',
       'Ne jamais poser une gaze hémostatique au contact d’organes ou de viscères, ni sur une plaie avec corps étranger.',
       'Ne jamais retirer une gaze hémostatique une fois en place.',
     ],
@@ -426,20 +433,21 @@ window.SUAP.PROTOCOLS = [
         title: '1. Obstruction par corps étranger',
         critical: true,
         details: [
-          'La victime tousse efficacement ? OUI → Encourager la toux → Position d’attente [Fiche 08] → Poursuivre l’intervention.',
+          'Demander à la victime si elle s’étouffe et de tousser. Elle peut parler, crier, tousser → Encourager la toux et surveiller son efficacité et la fatigue.',
           'Toux absente ou inefficace (obstruction grave) :',
           '• Perte de connaissance → [05 - Réanimer la victime] + alerte.',
-          '• Consciente → Alterner 1 à 5 claques dans le dos ↔ 1 à 5 compressions :',
+          '• Consciente → 1 à 5 claques dans le dos, puis si inefficace 1 à 5 compressions, et répéter le cycle :',
           '  - Compressions ABDOMINALES : adulte et enfant.',
-          '  - Compressions THORACIQUES : nourrisson, obèse, femme enceinte, personne alitée ou difficilement mobilisable.',
+          '  - Compressions THORACIQUES : nourrisson ; personne obèse ou femme enceinte si l’on ne peut pas encercler l’abdomen ; personne alitée ou allongée difficilement mobilisable.',
+          'Arrêter dès la toux efficace, les cris ou pleurs, la reprise de la respiration ou le rejet du corps étranger → Position d’attente [Fiche 08], desserrer les vêtements, bilan et avis médical même si la manœuvre a réussi.',
         ],
       },
       {
         title: '2. Obstruction par Œdème de Quincke',
         critical: true,
         details: [
-          'La victime demande son traitement ? OUI → Aide à la prise de médicaments (auto-injecteur adrénaline).',
-          'Absence d’amélioration dans les 5 minutes ou récidive → renouveler l’aide à la prise de médicament.',
+          'À la demande de la victime ou du médecin régulateur → Aide à la prise du traitement prescrit (auto-injecteur d’adrénaline), puis avis médical immédiat.',
+          'Absence d’amélioration ou récidive dans les 5 minutes qui suivent la première injection → une deuxième injection peut être réalisée, si possible après un nouvel avis du médecin régulateur.',
           'Si non amélioré ou absence de traitement → Détresse respiratoire [Fiche 07]. Si amélioration → Positions d’attente [Fiche 08].',
         ],
       },
@@ -447,17 +455,18 @@ window.SUAP.PROTOCOLS = [
         title: '3. Préparation & Libération des voies aériennes (LVA)',
         details: [
           'Victime sur le ventre (pour examiner/pratiquer les gestes) : retournement à 1 secouriste (isolé ou non traumatique) ou à 2 secouristes (traumatique).',
-          'Présence d’un casque : retrait du casque de protection à 1 (isolé) ou à 2 secouristes (en équipe).',
+          'Casque de protection : le retirer dans tous les cas si l’on est au moins deux ; seul, uniquement si la victime a perdu connaissance.',
           'Perte de connaissance :',
           '• Victime assise → LVA chez une victime assise.',
           '• Traumatisme du rachis suspecté → LVA par élévation du menton uniquement.',
-          '• Non traumatisé → Adulte/Enfant : bascule prudente de la tête | Nourrisson : position neutre.',
+          '• Non traumatisé → Adulte/Enfant : bascule prudente de la tête et élévation du menton.',
+          '• Nourrisson et nouveau-né, traumatisés ou non → tête en position neutre.',
           'Voies aériennes encombrées ? → Aspiration de mucosités.',
         ],
       },
     ],
     redFlags: [
-      'Ne jamais pratiquer de claques ni compressions si la victime tousse efficacement.',
+      'Une victime qui peut parler, crier ou tousser doit être encouragée à tousser : ni claques ni compressions.',
       'Surveiller toute récidive d’œdème de Quincke (2e injection à 5 min si besoin).',
     ],
   },
@@ -493,7 +502,7 @@ window.SUAP.PROTOCOLS = [
         title: '1. Absence de respiration pouvant précéder la réanimation (PSE2)',
         details: [
           'Intoxication opiacés / opioïdes avec respiration < 6 mvts/min → Ventilation artificielle (oralement ou matériel) : Adulte et Enfant 10/min · Nourrisson 20/min. Naloxone : voir [Fiche 13].',
-          'Nouveau-né à la naissance → Aspiration de mucosités si nécessaire → si état inchangé : Ventilation artificielle (40 insufflations).',
+          'Nouveau-né en détresse à la naissance → tête en position neutre, aspiration prudente bouche puis narines si nécessaire → si état inchangé : 40 insufflations à l’air en 1 minute (détail en [Fiche 13]).',
           'Signes de récupération (bouge, ouvre les yeux, respire normalement) → Retour 2e regard. Si NON → Signes d’arrêt cardiaque.',
         ],
       },
@@ -501,34 +510,35 @@ window.SUAP.PROTOCOLS = [
         title: '2. Réanimation Cardio-Pulmonaire (Signes d’ACR)',
         critical: true,
         details: [
-          'ADULTE : 30 compressions (2 mains) → 2 insufflations → Oxygène 15 L/min → Pose du défibrillateur (DAE).',
-          'ENFANT / NOURRISSON : 15 compressions (Enfant : 1 main | Nourrisson : 2 pouces) → 2 insufflations → Oxygène 15 L/min → Pose du DAE adapté à l’enfant.',
-          'NOUVEAU-NÉ À LA NAISSANCE : 3 compressions (2 pouces) → 1 insufflation → Oxygène 15 L/min.',
+          'ADULTE : 30 compressions (2 mains, environ 5 cm sans dépasser 6 cm) → 2 insufflations → Oxygène 15 L/min → Défibrillateur (DAE) le plus tôt possible.',
+          'ENFANT / NOURRISSON : 15 compressions d’un tiers de l’épaisseur du thorax (Enfant : 1 main, environ 5 cm | Nourrisson : 2 pouces, environ 4 cm) → 2 insufflations → Oxygène 15 L/min → DAE.',
+          'NOUVEAU-NÉ À LA NAISSANCE : 3 compressions (2 pouces) → 1 insufflation, avec apport complémentaire d’oxygène et SANS pose du défibrillateur.',
           'Intoxication opiacés / opioïdes suspectée ? OUI → Administrer de la NALOXONE (voie nasale, 14 ans et plus) APRÈS avoir débuté la RCP.',
         ],
       },
       {
         title: '3. Qualité RCP & Gestes complémentaires',
         details: [
-          'Relayer le sauveteur au massage cardiaque toutes les 2 minutes.',
-          'Si les effectifs le permettent, mettre en place un coach RCP.',
-          'Si les insufflations sont inefficaces → vérifier la LVA. Réaliser une aspiration des sécrétions si nécessaire. Mettre en place une canule oropharyngée si nécessaire.',
-          'Limiter les mouvements du cou et de la tête si suspicion de traumatisme du rachis.',
+          '100 à 120 compressions par minute, en laissant le thorax reprendre sa forme. Se relayer toutes les 2 minutes environ, pendant l’analyse du DAE.',
+          'Reprendre la RCP immédiatement après l’analyse, choc délivré ou non, sans attendre les instructions vocales.',
+          'Si possible, un intervenant formé joue le rôle de « coach » : il guide, encourage et corrige.',
+          'Si la poitrine ne se soulève pas après 2 insufflations → envisager une obstruction, vérifier la bouche après chaque cycle de compressions et retirer prudemment un corps étranger accessible. Aspiration et canule oropharyngée si nécessaire, sans interrompre la RCP.',
+          'Suspicion de traumatisme du rachis : LVA par simple élévation du menton.',
         ],
       },
       {
         title: '4. Signes de récupération ou Pouls présent',
         critical: true,
         details: [
-          'Signes de récupération présents ? → Évaluer les fonctions vitales : surveillance constante de la conscience et de la ventilation, GARDER LA VICTIME SUR LE DOS, se tenir prêt à reprendre la RCP.',
-          'Pas de signes de récupération mais POULS PRÉSENT (si prise de pouls autorisée par entité) → Continuer les insufflations seules : Adulte et Enfant 10/min · Nourrisson 20/min · Nouveau-né 30/min.',
-          'Absence de pouls → Poursuivre la RCP sans interruption.',
+          'Signes de vie (respire efficacement, bouge, ouvre les yeux) → cesser compressions et ventilation, GARDER LA VICTIME STRICTEMENT ALLONGÉE, reprendre le bilan au 2e regard, surveiller en permanence conscience et respiration, se tenir prêt à reprendre la RCP.',
+          'Prise de pouls (à partir de 3 secouristes, si ton entité l’autorise) : POULS PERÇU et ventilation absente ou anormale (FR ≤ 6) → insufflations seules : Adulte et Enfant 10/min · Nourrisson 20/min · Nouveau-né 30/min.',
+          'Pouls absent ou douteux → Poursuivre la RCP sans interruption.',
         ],
       },
     ],
     redFlags: [
-      'Édition juillet 2026 : en cas de reprise de signes de récupération après ACR, garder la victime sur le dos sous surveillance constante et rester prêt à reprendre la RCP !',
-      'Relais du masseur impératif toutes les 2 minutes (utiliser le Métronome / Chrono RCP dans l’onglet Outils).',
+      'Après la reprise de signes de vie, risque majeur de récidive de l’arrêt cardiaque : garder la victime strictement allongée, prêt à reprendre la RCP.',
+      'Relais du masseur toutes les 2 minutes environ (Métronome / Chrono RCP dans l’onglet Outils).',
     ],
   },
 
@@ -559,7 +569,7 @@ window.SUAP.PROTOCOLS = [
         title: '1. Déterminer l’origine de la perte de connaissance',
         critical: true,
         details: [
-          'Origine CONNUE et NON TRAUMATIQUE → Position Latérale de Sécurité (PLS) à 1 secouriste.',
+          'Origine CONNUE et NON TRAUMATIQUE → Position Latérale de Sécurité (PLS) à 1 secouriste (femme enceinte ou victime obèse : côté gauche).',
           'Origine INCONNUE ou TRAUMATIQUE :',
           '• Laisser SUR LE DOS + Stabiliser la tête à deux mains.',
           '• LVA par élévation du menton → Poursuivre l’intervention et prendre un AVIS MÉDICAL :',
@@ -574,11 +584,12 @@ window.SUAP.PROTOCOLS = [
           'Nécessité d’oxygène ? → Inhalation d’oxygène [Fiche 07].',
           'Protéger la victime contre le froid, la chaleur ou les intempéries.',
           'Poursuivre le bilan et surveiller attentivement la conscience et la respiration en continu.',
+          'Sauveteur isolé, victime traumatisée laissée sur le dos qui vomit ou régurgite : la mettre sur le côté en gardant si possible l’axe tête-cou-tronc.',
         ],
       },
     ],
     redFlags: [
-      'À la moindre disparition ou anomalie de la respiration → retourner sur le dos et passer immédiatement sur [Fiche 05 - Réanimer].',
+      'Si la respiration s’arrête ou devient anormale → passer immédiatement sur [Fiche 05 - Réanimer].',
     ],
   },
 
@@ -597,7 +608,7 @@ window.SUAP.PROTOCOLS = [
     regards: ['3e regard'],
     quickAccess: true,
     summary:
-      'Signes d’alerte et seuils chiffrés des 3 détresses (Respiratoire, Circulatoire, Neurologique) et échelle officielle d’inhalation d’oxygène 1 à 15 L/min.',
+      'Signes d’alerte et seuils chiffrés des 3 détresses (Respiratoire, Circulatoire, Neurologique) et débits d’inhalation d’oxygène 1 à 15 L/min.',
     keywords: [
       'logi 07', 'detresse', 'respiratoire', 'circulatoire', 'neurologique', 'oxygene', 'o2', 'mhc',
       'masque simple', 'lunettes', 'irc', 'bpco', 'spo2', 'evda', 'trc', 'glycemie', 'marbrures',
@@ -613,38 +624,39 @@ window.SUAP.PROTOCOLS = [
         title: '1. Détresse RESPIRATOIRE',
         critical: true,
         details: [
-          'Apprécier : confusion/somnolence/anxiété/agitation, cherche à rester assise, difficultés à ventiler, ventilation bruyante (sifflement, gargouillement, râles) ou rapide/superficielle, tirage, battement ailes du nez, creusement sus-sternal/épigastrique, sueurs hors effort, cyanose (doigts, lobes oreilles, lèvres).',
+          'Apprécier : confuse, somnolente, anxieuse ou agitée, refuse de s’allonger, se plaint de mal respirer, ne peut plus parler, ventilation bruyante (sifflement, gargouillements, râles) ou rapide et superficielle, balancement thoraco-abdominal, tirage, sueurs sans effort ni fièvre, cyanose (doigts, lobes des oreilles, lèvres). Enfant : battement des ailes du nez, creusement au-dessus du sternum ou au creux de l’estomac.',
           'Mesurer : FR > 30 mvts/min · SpO₂ < 94% · SpO₂ < 89% si IRC (insuffisant respiratoire chronique).',
-          'CAT : Position assise ou demi-assise → Desserrer les vêtements → Inhalation d’oxygène → Poursuivre bilan.',
+          'CAT : La laisser s’installer dans la position la plus confortable, proposer demi-assise ou assise → Desserrer les vêtements → Inhalation d’oxygène adaptée à la SpO₂ → Poursuivre bilan.',
         ],
       },
       {
         title: '2. Détresse CIRCULATOIRE',
         critical: true,
         details: [
-          'Apprécier : somnolence/angoisse/agitation, pâleurs (extrémités, paupière interne, lèvres), marbrures cutanées (face antérieure genoux), peau moite, sueurs froides, pouls radial non perceptible alors que pouls carotidien perçu.',
-          'Mesurer : TRC > 2 sec · FC < 40 ou > 120 bat/min · PAS < 90 mmHg ou diminuée de 30% chez la victime hypertendue.',
-          'CAT : Position d’attente allongée → Inhalation d’oxygène d’emblée, puis adapter à la SpO₂ → Réchauffer → Poursuivre bilan.',
+          'Apprécier : agitée, angoissée, parfois somnolente, pâleur (extrémités, paupière interne, lèvres), marbrures (face antérieure des genoux), peau moite et froide, pouls radial imperceptible, pouls carotidien rapide.',
+          'Mesurer : TRC > 2 sec · FC < 40 ou > 120 bat/min au repos · PAS < 90 mmHg ou diminuée de plus de 30 % de la valeur habituelle si la victime est hypertendue.',
+          'CAT : Allonger à l’horizontale → Inhalation d’oxygène d’emblée, puis adapter à la SpO₂ → Réchauffer → Poursuivre bilan. Risque majeur d’arrêt cardiaque lors de toute mobilisation.',
         ],
       },
       {
         title: '3. Détresse NEUROLOGIQUE',
         critical: true,
         details: [
-          'Apprécier : somnolence, retard de réponse (question ou ordre), désorientée, ne parle plus, paralysie, perte de la vue, convulsion, asymétrie du visage, asymétrie des pupilles à la lumière.',
-          'Mesurer : Score EVDA · Glycémie capillaire < 0,6 g/L (60 mg/dL).',
-          'CAT : Position d’attente allongée → Poursuivre bilan.',
+          'Apprécier : somnolence, retard de réponse, désorientée, ne parle plus, paralysie, perte de la vue, convulsions, asymétrie du visage, pupilles asymétriques et sans réaction à la lumière.',
+          'Mesurer : EVDA ou Glasgow (plus de réaction à la voix = détresse neurologique) · Glycémie capillaire < 0,6 g/L (60 mg/dL).',
+          'CAT : Allonger → Inhalation d’oxygène si nécessaire → Poursuivre bilan.',
         ],
       },
       {
-        title: '4. Règle officielle d’Inhalation d’Oxygène (Édition 2026)',
+        title: '4. Inhalation d’oxygène (édition 2026)',
         details: [
-          'Débuter à 15 L/min (MHC) si : détresse vitale avec mesure SpO₂ impossible, SpO₂ < 94%, SpO₂ < 89% (IRC) même avec +1 à 2 L/min sur débit habituel, Intoxication CO ou fumées d’incendie, Accident de plongée.',
-          'IRC avec SpO₂ < 89% : augmenter d’abord de +1 à 2 L/min par rapport à son débit initial (passer au MHC si objectif non atteint).',
-          'Choix du dispositif selon débit : 15 à 9 L/min = MHC · 9 à 6 L/min = Masque simple (MS) · 6 à 1 L/min = Lunettes.',
-          'Titration : augmenter si SpO₂ < 94% (IRC < 89%) ; diminuer tant que l’objectif est maintenu (94–98% ; IRC 89–94%).',
+          'Indiquée si : détresse respiratoire ou circulatoire, SpO₂ < 94 % (< 89 % si IRC), intoxication au CO ou aux fumées d’incendie, accident de plongée, crise douloureuse chez une victime drépanocytaire.',
+          'Détresse vitale : toujours le MHC d’emblée. Si la SpO₂ est impossible à mesurer : MHC à 15 L/min quels que soient les antécédents, dans l’attente d’un avis médical.',
+          'Aggravation d’une IRC : les lunettes sont plus particulièrement indiquées, 1 ou 2 L/min de plus que le débit habituel, si possible avec un avis médical.',
+          'Débits : MHC 15 à 9 L/min (débuter à 15, jamais sous 6) · Masque simple 9 à 6 L/min (débuter à 9) · Lunettes 6 à 1 L/min (débuter à 2).',
+          'Ajuster le débit pour viser 94 à 98 % (IRC 89 à 94 %) : lutter contre l’hypoxie sans trop oxygéner, surtout en cas d’AVC ou de maladie cardiaque.',
+          'Ne pas utiliser l’insufflateur manuel (BAVU) comme moyen d’inhalation.',
           'Protéger contre froid/chaleur/intempéries et surveiller attentivement conscience et respiration.',
-          'Crise douloureuse chez une victime drépanocytaire : inhalation d’oxygène également indiquée.',
         ],
       },
     ],
@@ -674,10 +686,11 @@ window.SUAP.PROTOCOLS = [
         title: 'Choisir la position en fonction du bilan',
         details: [
           'DEMI-ASSIS ou ASSIS : Difficultés respiratoires · Plaie au thorax.',
-          'ALLONGÉ JAMBES FLÉCHIES : Douleur abdominale · Traumatisme à l’abdomen · Plaie de l’abdomen.',
-          'SUR LE CÔTÉ, HORIZONTALEMENT : Fracture de la face · Vomissements · Femme enceinte (côté gauche préférentiel).',
-          'RECOUVRIR LES 2 YEUX FERMÉS + ALLONGÉ SUR LE DOS : Atteinte de l’œil.',
-          'ALLONGÉ SUR LE DOS : AVC · Autres situations.',
+          'ALLONGÉ JAMBES FLÉCHIES : Violentes douleurs abdominales · Contusion ou plaie de l’abdomen.',
+          'SUR LE CÔTÉ : Vomissements · Fracture de la face · Femme enceinte dans les derniers mois ou accouchement imminent (côté gauche de préférence, jamais sur le dos).',
+          'À PLAT DOS, YEUX FERMÉS, SANS BOUGER LA TÊTE : Atteinte de l’œil. Recouvrir les 2 yeux de compresses stériles sans appuyer, sauf corps étranger dont la mobilisation aggraverait la lésion.',
+          'À PLAT DOS, HORIZONTALE : Détresse circulatoire · AVC · Position courante pour toute autre victime.',
+          'MEMBRES : membre inférieur → allongée ; membre supérieur → assise, le bras soutenu contre la poitrine.',
         ],
       },
       {
@@ -689,7 +702,7 @@ window.SUAP.PROTOCOLS = [
       },
     ],
     redFlags: [
-      'Ne jamais imposer de force une position qui majore la douleur ou la gêne respiratoire.',
+      'AVC, asthme, thorax et abdomen : garder la même position pendant le relevage et le transport.',
     ],
   },
 
@@ -722,20 +735,21 @@ window.SUAP.PROTOCOLS = [
       {
         title: '1. Plaie SIMPLE',
         details: [
-          'Nettoyer la plaie → Sécher le tour de la plaie → Mettre en place un pansement.',
-          'Avis médical si : pas à jour de sa vaccination antitétanique, ou signes d’infection dans les 24h (chaude, rouge, suinte, gonfle, douleur).',
+          'Se laver les mains, mettre des gants → Nettoyer à l’eau (savon si la plaie est souillée) → Sécher le tour → Mettre en place un pansement.',
+          'Conseiller de consulter un médecin si : vaccination antitétanique pas à jour, ou plaie chaude, rouge, qui suinte, gonfle ou reste douloureuse dans les 24 heures.',
         ],
       },
       {
         title: '2. Plaie GRAVE — Conduite spécifique par localisation',
         critical: true,
         details: [
-          'Si hémorragie → [03 - Arrêter l’hémorragie]. Sinon : NE PAS RETIRER LE CORPS ÉTRANGER → Mettre en position d’attente [Fiche 08].',
-          'THORAX : laisser la plaie à l’air libre (si disponible, dispositif non occlusif possible).',
-          'DENT : rincer la dent 10 secondes max à l’eau ou sérum physiologique ; l’envelopper dans un film étirable, à défaut dans de la salive ou du lait de vache.',
-          'AMPUTATION ou ARRACHEMENT : pansement compressif (même en l’absence de saignement) + conditionner la partie amputée.',
-          'ABDOMEN : ne pas toucher les viscères + pansement stérile humidifié.',
-          'LIQUIDE SOUS PRESSION : se renseigner sur la nature du produit et la pression d’injection (urgence chirurgicale même si orifice minime !).',
+          'Si hémorragie → [03 - Arrêter l’hémorragie]. Sinon : NE PAS RETIRER LE CORPS ÉTRANGER → Mettre en position d’attente [Fiche 08] → Protéger par un pansement ou champ stérile humidifié (sauf thorax).',
+          'Est grave toute plaie : avec hémorragie, par mécanisme pénétrant ou morsure, au cou, thorax, abdomen, œil ou orifice naturel, déchiquetée ou écrasée, multiple. En cas de doute, la considérer comme grave.',
+          'THORAX : assise, plaie à l’air libre, ou dispositif non occlusif spécifique si disponible. Vérifier le dos.',
+          'DENT : la saisir par la couronne, jamais par la racine ; rincer 10 secondes maximum si souillée ; envelopper dans un film étirable, à défaut lait de vache ou salive de la victime (jamais eau du robinet ni sérum physiologique pour la conserver). Chirurgien-dentiste immédiatement.',
+          'AMPUTATION ou ARRACHEMENT : pansement compressif même sans saignement. Partie amputée : pansement stérile ou tissu propre humidifié → sac étanche → second sac avec glace ou eau glacée, sans contact direct ni congélation. Noter nom et heure.',
+          'ABDOMEN : allongée, jambes fléchies. Éviscération : ne pas remettre les viscères en place, les envelopper sans comprimer dans un champ stérile humidifié (pas de compresses).',
+          'LIQUIDE SOUS PRESSION : toujours grave, prise en charge chirurgicale urgente. Relever la nature du produit et la pression d’injection → avis médical.',
         ],
       },
     ],
@@ -744,41 +758,43 @@ window.SUAP.PROTOCOLS = [
         title: 'Morsure de serpent',
         badge: 'PSE2',
         bullets: [
-          'Allonger et demander de ne pas bouger pour limiter la diffusion du venin.',
-          'Retirer les bijoux à proximité de la morsure.',
-          'Effectuer un lavage à l’eau ou au sérum physiologique.',
+          'Allonger, rassurer, demander de ne pas mobiliser le membre atteint.',
+          'Retirer bagues et bracelets à proximité de la morsure.',
+          'Laver à l’eau ou au sérum physiologique sans frotter, puis protéger par un pansement.',
+          'NE JAMAIS aspirer (bouche ou appareil) ni injecter de sérum antivenimeux.',
+          'Serpent exotique ou importé : demander la conduite à tenir au centre antipoison ou au SAMU.',
         ],
       },
       {
         title: 'Piqûre de méduses & Autres animaux marins',
         badge: 'PSE2',
         bullets: [
-          'Méduses : rincer à l’eau de mer, enlever les filaments en se protégeant ; si douleur persiste, enduire de sable et racler avec une carte rigide ; appliquer du chaud supportable jusqu’à disparition de la douleur.',
-          'Autres animaux marins (vive, rascasse, oursin…) : immerger dans l’eau chaude durant 30 minutes + avis médical.',
+          'Méduses : rincer à l’eau de mer, enlever les filaments avec un gant ; si la douleur persiste, enduire de sable et racler sans frotter avec une carte rigide ; puis appliquer du chaud (40 à 45 °C, tolérable) jusqu’à disparition de la douleur.',
+          'Autres animaux marins (vive, rascasse…) : zone atteinte dans l’eau chaude 30 minutes au minimum, avis médical si nécessaire.',
         ],
       },
       {
         title: 'Piqûre d’insecte',
         badge: 'PSE2',
         bullets: [
-          'Alerter en urgence si bouche, gorge ou allergique.',
-          'Retirer le dard sans écraser la poche à venin.',
-          'Sucer des glaçons si piqûre dans la bouche ou la gorge ; aider à s’injecter son médicament si allergique.',
-          'Conseiller de consulter si douleur ou gonflement persiste.',
+          'Bilan en urgence si piqûre dans la bouche ou la gorge, ou victime allergique.',
+          'Retirer le dard au plus vite avec une pince à écharde, sans écraser la poche à venin. Piqûre à la main : ôter bagues et bracelets avant le gonflement.',
+          'Appliquer du froid ; faire sucer de la glace si la piqûre est dans la bouche ou la gorge. Aider à s’injecter son traitement si allergique.',
+          'Conseiller de consulter si la douleur ou le gonflement persiste, ou si la rougeur s’étend.',
         ],
       },
       {
         title: 'Morsure animale / humaine & Tique',
         badge: 'PSE2',
         bullets: [
-          'Morsure animale ou humaine : lavage à l’eau ou au sérum physiologique. Contact de la peau avec salive d’un animal errant → avis médical.',
-          'Morsure de tique : retirer l’animal (tire-tique ou pince à épiler) ; conseiller de consulter si rougeur.',
+          'Morsure animale ou humaine : laver à l’eau ou au sérum physiologique puis conduite à tenir d’une plaie grave. Contact de la peau avec la salive d’un animal errant → avis médical.',
+          'Morsure de tique : retirer immédiatement l’animal (tire-tique ou pince à épiler), en rechercher d’autres ; consulter au plus vite si rougeur ou éruption.',
         ],
       },
     ],
     neverDo: [
-      'Ne JAMAIS retirer un corps étranger planté dans une plaie.',
-      'Ne JAMAIS toucher ni réintégrer des viscères éviscérés.',
+      'Ne JAMAIS retirer un corps étranger pénétrant. Seules exceptions : au thorax s’il empêche la RCP, à la face s’il obstrue les voies aériennes.',
+      'Ne JAMAIS remettre en place des viscères sortis de l’abdomen.',
     ],
   },
 
@@ -806,23 +822,25 @@ window.SUAP.PROTOCOLS = [
     ],
     steps: [
       {
-        title: '1. Brûlure THERMIQUE / ÉLECTRIQUE',
+        title: '1. Brûlure THERMIQUE',
         critical: true,
         details: [
-          'Refroidir SEULEMENT si : victime consciente + pas de détresse circulatoire + brûlure de moins de 30 minutes + surface < 20 % chez l’adulte, < 10 % chez l’enfant ou le nourrisson. Sinon → Poursuite du bilan / Détresses vitales [Fiche 07].',
-          'Brûlure SIMPLE : refroidir jusqu’à disparition de la douleur → Avis médical si antitétanique non à jour ou infection dans les 24h.',
-          'Brûlure GRAVE : refroidir 10 minutes minimum, idéalement 20 minutes ou jusqu’à consignes médicales (avec alerte régulation).',
+          'Refroidir à l’eau courante tempérée, à faible pression, SEULEMENT si : victime consciente + pas de détresse circulatoire + brûlure de moins de 30 minutes + surface < 20 % chez l’adulte, < 10 % chez l’enfant ou le nourrisson. Sans point d’eau : compresses stériles de gel d’eau.',
+          'SIMPLE (rougeur chez l’adulte, ou cloque plus petite que la moitié de la paume de la victime) : refroidir jusqu’à disparition de la douleur. Conseiller de consulter si : antitétanique pas à jour, enfant ou nourrisson, ou signes d’infection.',
+          'GRAVE (cloques plus grandes que la moitié de la paume, aspect blanchâtre ou noirâtre, circulaire, visage, cou, mains, articulations, orifices naturels, rougeur étendue chez l’enfant, chimique, électrique, radiologique) : avis médical dès le début de l’arrosage, refroidir 10 minutes au minimum, idéalement 20.',
           'Ôter (ou faire ôter) les vêtements — SAUF ceux qui adhèrent à la peau — et les bijoux, tout en arrosant.',
-          'Protéger la brûlure : pansement, champ stérile ou film plastique non adhésif → Couvrir (lutte hypothermie) → Poursuivre le bilan.',
+          'Ne pas percer les cloques. Protéger : pansement, champ stérile ou film plastique non adhésif ; drap stérile si la surface est très étendue → couverture isotherme → allonger, ou asseoir en cas de gêne respiratoire → Poursuivre le bilan.',
+          'ÉLECTRIQUE : ne jamais toucher la victime avant la suppression du risque électrique, puis conduite à tenir d’une brûlure thermique grave en arrosant les zones visiblement brûlées.',
         ],
       },
       {
         title: '2. Brûlure CHIMIQUE (Projection, Inhalation, Ingestion)',
         critical: true,
         details: [
-          'PROJECTION (corps et œil) : Se protéger → Rincer abondamment la zone atteinte en veillant à ce que l’eau ne coule pas sur des zones saines (si œil : essayer de maintenir l’œil ouvert) → Ôter les vêtements non adhérents en arrosant → Poursuivre bilan.',
-          'INHALATION (PSE1) : Lutter contre une éventuelle détresse respiratoire [Fiche 07].',
-          'INGESTION (PSE1) : Allonger sur le côté · NE PAS faire vomir · Garder l’emballage du produit.',
+          'PROJECTION sur la peau ou les vêtements : Se protéger → faire rincer immédiatement et abondamment l’ensemble du corps à l’eau courante tempérée, en ôtant sous l’eau les vêtements imbibés.',
+          'PROJECTION dans l’œil : rincer l’œil atteint, faire retirer les lentilles pendant le rinçage. L’eau de rinçage ne doit pas couler vers l’œil sain ou la peau saine.',
+          'INHALATION : position assise en cas de difficultés respiratoires [Fiche 07]. Ces difficultés peuvent survenir à distance de l’accident.',
+          'INGESTION : ne jamais faire vomir ni boire. Conserver les informations du produit (emballage, fiche de sécurité).',
         ],
       },
       {
@@ -835,7 +853,7 @@ window.SUAP.PROTOCOLS = [
       },
     ],
     redFlags: [
-      'Suies dans les narines/bouche ou voix rauque = suspicion brûlure des voies aériennes → alerte SMUR immédiate.',
+      'Traces noires (narines, bouche, langue), toux ou crachats noirs, voix rauque = brûlure des voies aériennes → avis médical et surveillance attentive de la respiration.',
     ],
     neverDo: [
       'Ne jamais retirer un vêtement qui adhère à la peau brûlée.',
@@ -865,7 +883,7 @@ window.SUAP.PROTOCOLS = [
     ],
     keyMetrics: [
       { label: 'Priorité', value: 'Détresse vitale avant !', tone: 'danger' },
-      { label: 'Bassin + Choc', value: 'Ceinture pelvienne', tone: 'danger' },
+      { label: 'Bassin + détresse circu', value: 'Ceinture pelvienne', tone: 'danger' },
       { label: 'Rachis', value: 'Critères A·B·C·D·E', tone: 'warning' },
       { label: 'Immobilisation', value: 'MID prioritaire', tone: 'info' },
     ],
@@ -875,59 +893,90 @@ window.SUAP.PROTOCOLS = [
         critical: true,
         details: [
           'Traiter toute détresse vitale AVANT le traumatisme. Conseiller de ne pas bouger.',
-          'BASSIN : contrôle du bassin (dénuder). Si détresse circulatoire associée → poser une CEINTURE PELVIENNE sur consigne du médecin (ou si avis médical impossible à avoir).',
+          'BASSIN : allongée stricte, dénuder pour rechercher plaies, hématomes, sang. Si signes de détresse circulatoire → CEINTURE PELVIENNE après avis médical (ou si l’avis est impossible à obtenir), centrée sur les grands trochanters. Puis matelas à dépression selon les consignes.',
         ],
       },
       {
         title: '2. Membres inférieurs et supérieurs',
         details: [
-          'Membre inférieur : position allongée · Membre supérieur : position assise.',
-          'Suspicion de FRACTURE ?',
-          '• NON (entorse/contusion) → Application de froid → Déformation ? (oui : attelle à dépression | non : attelle modulable / écharpes).',
-          '• OUI, fracture FERMÉE → Avis médical : réalignement uniquement sur consigne du médecin (ou si avis impossible) → puis attelle à dépression si déformation, sinon attelle modulable / écharpes.',
-          '• OUI, fracture OUVERTE → Pas de réalignement, protection stérile → Déformation ? attelle à dépression sinon modulable / écharpes.',
+          'Ne pas mobiliser la partie atteinte. Membre inférieur : position allongée · Membre supérieur : position assise.',
+          'Immobiliser avec l’attelle la plus appropriée, en respectant la déformation.',
+          'Froid si possible, sauf fracture ouverte : enveloppé dans un linge, 20 minutes maximum, jamais sur une plaie ni chez une victime sans connaissance.',
+          'Fracture OUVERTE : ne pas toucher un os ou un corps étranger visible, pansement stérile si la plaie ne saigne pas, puis immobiliser.',
+          'Réalignement : par un médecin, ou UNIQUEMENT sur avis médical, pour une fracture fermée de l’avant-bras ou de la jambe, si le membre est froid, pâle ou insensible, ou si la déformation empêche l’attelle. Arrêter et redemander un avis si résistance ou douleur intolérable.',
         ],
       },
       {
         title: '3. Dos / Cou / Crâne — Arbre décisionnel Rachis (A–B–C–D–E)',
         critical: true,
         details: [
-          'Victime agitée non coopérative ? Si OUI → Pas d’immobilisation forcée du rachis.',
+          'Victime agitée non coopérante qui refuse toute immobilisation → ne pas l’immobiliser, la laisser dans la position la plus confortable en essayant de maintenir la tête dans l’axe à 2 mains, avis médical.',
+          'Plaie pénétrante isolée du thorax, du cou ou de la tête → ne pas perdre de temps à immobiliser : l’évacuation est prioritaire.',
           'Sinon, si besoin stabiliser le rachis et évaluer :',
           '• (A) Fiabilité des réponses de la victime ? Si NON → IMMOBILISATION DU RACHIS.',
           '• (B) Signes d’atteinte du rachis ou (C) de la moelle ? Si OUI → IMMOBILISATION DU RACHIS.',
           '• (D) Traumatisme à haut risque d’atteinte du rachis ? Si NON → Pas d’immobilisation. Si OUI → vérifier (E).',
           '• (E) Âge > 65 ans ou antécédents à risque ? Si OUI → IMMOBILISATION DU RACHIS.',
-          'Pas d’immobilisation : la victime se déplace seule → si aggravation pendant le mouvement → basculer en immobilisation du rachis ; sinon installation dans un vecteur.',
+          'Pas d’immobilisation : lui demander de se dégager elle-même puis de s’allonger sur le brancard. Interrompre tout mouvement si la douleur s’aggrave ou si des signes d’atteinte de la moelle apparaissent.',
         ],
       },
       {
         title: '4. Modalités d’immobilisation du rachis',
         details: [
-          'Accès difficile : Plan dur · Attelle Cervico-Thoracique (ACT) → puis Immobilisation MID.',
-          'Victime au sol : Brancard cuillère · Plan dur · Relevage à 4 → puis Immobilisation MID.',
+          'Endroit difficile d’accès : Plan dur ou Attelle Cervico-Thoracique (ACT) → puis Immobilisation MID.',
+          'Victime au sol : Brancard cuillère de préférence ; à défaut, pont à plusieurs secouristes ; sinon, collier cervical et plan dur par roulement → puis Immobilisation MID.',
+          'Déformation ancienne de la colonne ou victime très âgée : respecter sa position, MID uniquement.',
         ],
       },
     ],
     subCards: [
       {
         title: 'Stabilisation',
-        badge: 'Niv. 1',
-        bullets: ['Demander de ne pas bouger', 'Maintien tête manuel'],
+        badge: 'PSE2',
+        bullets: ['Demander à la victime de ne pas bouger', 'Maintenir la tête à deux mains'],
       },
       {
         title: 'Restriction',
-        badge: 'Niv. 2',
-        bullets: ['Blocs de tête', 'Collier cervical', 'MID'],
+        badge: 'PSE2',
+        bullets: [
+          'Blocs de tête, MID ou collier cervical rigide.',
+          'Le collier n’est plus conseillé de façon systématique : seulement si la stabilisation manuelle est difficile ou aléatoire.',
+          'Pas de collier si obstruction possible des voies aériennes ou déformation ancienne du cou. Le desserrer une fois la victime sur le MID.',
+        ],
       },
       {
         title: 'Immobilisation',
-        badge: 'Niv. 3',
-        bullets: ['MID (référence)', 'Plan dur (uniquement si MID indisponible)', 'Combinaison de moyens'],
+        badge: 'PSE2',
+        bullets: [
+          'MID en priorité ; il reste en place jusqu’au brancard de l’hôpital.',
+          'Plan dur avec blocs de tête, exceptionnellement : MID indisponible ou pas assez de secouristes pour le transfert.',
+        ],
+      },
+      {
+        title: 'Critères du rachis : A · B · C · D · E',
+        badge: 'PSE2',
+        tone: 'warning',
+        bullets: [
+          '(A) Réponses NON fiables : détresse vitale, conscience altérée, difficulté de communication, alcool ou drogues, autre lésion très douloureuse.',
+          '(B) Rachis : douleur spontanée, à la mobilisation ou à la palpation prudente, raideur de la nuque, déformation.',
+          '(C) Moelle : force, motricité ou sensibilité diminuée, engourdissement, décharges électriques, perte des urines ou des selles, érection.',
+          '(D) Haut risque : chute sur la tête > 1 m, sur les pieds ou les fesses > 3 m, véhicule à grande vitesse, sans ceinture, retournement, éjection, véhicule à moteur de loisirs, collision avec un 2 roues, piéton renversé, chute de cheval.',
+          '(E) Plus de 65 ans, ou antécédents : traumatisme ou chirurgie de la colonne, maladie qui la fragilise (ostéoporose).',
+        ],
+      },
+      {
+        title: 'Crâne · Thorax · Abdomen · Face',
+        badge: 'PSE2',
+        bullets: [
+          'Crâne : tête en position neutre, retirer le casque, oxygène si nécessaire, limiter les mouvements du rachis si besoin. Risque d’aggravation brutale.',
+          'Thorax : assise ou demi-assise si gêne respiratoire, dénuder, vérifier le dos, oxygène si nécessaire.',
+          'Abdomen : à plat dos, jambes fléchies, rechercher des lésions dans le dos. Femme enceinte et traumatisme violent : consultation systématique.',
+          'Fracture de la face : installer sur le côté.',
+        ],
       },
     ],
     redFlags: [
-      'Une victime agitée et non coopérative ne doit pas être immobilisée de force (risque d’aggravation par lutte contre les sangles/collier).',
+      'Victime consciente : lui demander de ne faire aucun mouvement. L’immobilisation du rachis ne passe jamais avant une détresse vitale.',
     ],
   },
 
@@ -955,14 +1004,14 @@ window.SUAP.PROTOCOLS = [
       { label: 'Seuil Hypo 2026', value: '< 0,6 g/L (3,3 mmol)', tone: 'danger' },
       { label: 'Resucrage', value: '4 sucres Ad / 2–3 Enf', tone: 'info' },
       { label: 'Anaphylaxie 2e', value: 'AIA à 5 min si échec', tone: 'danger' },
-      { label: 'Douleur Thora NT', value: 'ECG sur demande méd.', tone: 'warning' },
+      { label: 'Douleur Thora NT', value: 'ECG sur prescription', tone: 'warning' },
     ],
     steps: [
       {
         title: 'Trame générale Malaise',
         details: [
           '1er regard → 2e et 3e regards → Soustraire la victime à la cause.',
-          'Installer en position d’attente [Fiche 08] → Réaliser le 4e regard (OPQRST / MHTAF / constantes).',
+          'Installer en position d’attente [Fiche 08] → Réaliser le 4e regard (PQRST / MHTAF / constantes).',
           'Médicament (sur demande de la victime ou du médecin) → Aide à la prise de médicament.',
           'Sucre (sur demande de la victime ou du médecin) → Aide à la prise de sucre, uniquement si la victime est réveillée, réactive et capable d’avaler.',
           'Prendre un AVIS MÉDICAL → Protéger → Poursuivre l’intervention.',
@@ -975,9 +1024,10 @@ window.SUAP.PROTOCOLS = [
         badge: 'PSE2',
         tone: 'danger',
         bullets: [
-          'Allonger strictement à l’horizontale, à plat ; PLS si nausées et vomissements.',
+          'Strictement à l’horizontale, à plat ; PLS si nausées et vomissements. Même position pendant le transport.',
           'Prendre une glycémie capillaire systématique.',
-          'Évaluer le score de l’Accident Vasculaire Cérébral (FAST) et noter l’heure exacte de début.',
+          'Évaluer le FAST (visage, bras, parole). Noter l’heure d’apparition des signes et l’heure où la victime a été vue pour la dernière fois sans signes.',
+          'Mêmes gestes si les signes ont disparu (AIT). Avis médical immédiat.',
         ],
       },
       {
@@ -986,22 +1036,28 @@ window.SUAP.PROTOCOLS = [
         tone: 'warning',
         bullets: [
           'Début de crise : allonger au sol, écarter les personnes.',
-          'Pendant : protéger la tête du sol et objets autour, noter heure et durée de la crise.',
-          'Après : évaluer le 2e regard, prendre une glycémie capillaire ; si nourrisson : température + refroidissement actif.',
+          'Pendant : protéger la tête avec un tissu plié, écarter les objets, noter l’heure et la durée de la crise.',
+          'Après : vérifier que les voies aériennes sont libres et la respiration, prendre une glycémie capillaire, rechercher un traumatisme.',
+          'Nourrisson : en plus, température, refroidissement actif et bilan systématique.',
         ],
       },
       {
         title: 'Crise d’asthme',
         badge: 'OPT',
-        bullets: ['Asseoir la victime.', 'Aider à prendre son médicament (bronchodilatateur prescrit).'],
+        bullets: [
+          'La laisser dans la position où elle respire le mieux (assise) et la garder pendant le transport.',
+          'La soustraire à ce qui a pu déclencher la crise (fumée, poussière…).',
+          'Aider à prendre son traitement prescrit. Oxygène si nécessaire.',
+          'Avis médical dans tous les cas.',
+        ],
       },
       {
         title: 'Douleur thoracique (non traumatique)',
         badge: 'PSE2',
         tone: 'danger',
         bullets: [
-          'Repos strict, bilan complet (PA 2 bras, OPQRST, MHTAF), avis médical prioritaire.',
-          'Réaliser un ECG à la demande du médecin.',
+          'Installer dans la position la mieux tolérée, s’assurer qu’un défibrillateur est à proximité, demander un avis médical, aider à prendre son traitement si nécessaire.',
+          'ECG sur prescription d’un médecin, par une personne formée et habilitée.',
         ],
       },
       {
@@ -1010,8 +1066,8 @@ window.SUAP.PROTOCOLS = [
         tone: 'warning',
         bullets: [
           'Prendre une glycémie capillaire.',
-          'SEULEMENT si la victime est réveillée, réactive et capable d’avaler, et si mesure < 0,6 g/L (60 mg/dL ou 3,3 mmol/L) ou origine du malaise inconnue : resucrer adulte = 4 sucres | enfant = 2 ou 3 sucres.',
-          'Contrôler à l’issue de 10 à 15 min ; si pas d’amélioration après 15 min, resucrer de nouveau.',
+          'SEULEMENT si la victime est réveillée, réactive et capable d’avaler, et si mesure < 0,6 g/L (60 mg/dL ou 3,3 mmol/L) ou origine du malaise inconnue : adulte = 4 morceaux ou cuillères à café de sucre | enfant = 2 à 3. À défaut : jus d’orange, miel ou bonbons au sucre.',
+          'Amélioration attendue en 10 à 15 minutes ; si rien au bout de 15 minutes, une seconde dose peut être prise. Avis médical si pas d’amélioration rapide ou doute, en donnant la glycémie et son unité.',
         ],
       },
       {
@@ -1019,16 +1075,26 @@ window.SUAP.PROTOCOLS = [
         badge: 'OPT',
         tone: 'danger',
         bullets: [
-          'Procéder à l’aide à la prise de son médicament (auto-injecteur d’adrénaline — AIA).',
-          'En l’absence d’amélioration ou en cas de récidive au bout de 5 min : procéder à une seconde injection (AIA).',
+          'Supprimer le contact avec l’allergène si possible.',
+          'À la demande de la victime ou du médecin : aider à administrer le traitement prescrit (auto-injecteur d’adrénaline — AIA), puis avis médical immédiat.',
+          'En l’absence d’amélioration ou en cas de récidive dans les 5 minutes qui suivent la première injection : une deuxième injection peut être réalisée, si possible après un nouvel avis.',
+        ],
+      },
+      {
+        title: 'Malaise vagal ou orthostatique',
+        badge: 'PSE1',
+        bullets: [
+          'Conduite à tenir générale d’un malaise (allonger).',
+          'Si la victime fait régulièrement des malaises vagaux et sent venir la perte de connaissance, l’inviter à des manœuvres physiques : croiser les jambes et contracter les muscles (le plus efficace), s’accroupir tête baissée, ou crocheter les doigts et tirer.',
         ],
       },
     ],
     redFlags: [
-      'Seuil officiel DGSCGC 2026 pour le resucrage protocole : < 0,6 g/L (3,3 mmol/L) — 4 sucres chez l’adulte, 2 à 3 chez l’enfant.',
+      'Hypoglycémie (référentiel PSE 2026) : < 0,6 g/L, soit 60 mg/dL ou 3,3 mmol/L. Toujours préciser l’unité de l’appareil.',
     ],
     neverDo: [
       'Ne jamais donner de sucre à une victime qui n’est pas réveillée, réactive et capable d’avaler.',
+      'Convulsions : ne jamais contraindre les mouvements, ne rien placer entre les dents ni dans la bouche.',
     ],
   },
 
@@ -1046,7 +1112,7 @@ window.SUAP.PROTOCOLS = [
     levels: ['PSE1', 'PSE2'],
     regards: ['1er regard', '2e regard', '3e regard', '4e regard'],
     summary:
-      'Toutes les variations officielles 2026 intégrées au bon regard : Accouchement, Noyade, Plongée, Opiacés/Naloxone, Hypothermie, Gelures, Chaleur, Explosion, Compression, Suspension, Pendaison, Avalanche, Foudre, Électrique.',
+      'Variations par circonstance, au bon regard : Accouchement, Noyade, Plongée, Opiacés/Naloxone, Hypothermie, Gelures, Chaleur, Explosion, Compression, Suspension, Pendaison, Avalanche, Foudre, Électrique.',
     keywords: [
       'logi 13', 'accouchement', 'cordon', 'noyade', 'plongee', 'hypothermie', 'gelures', 'chaleur',
       'coup de chaleur', 'explosion', 'blast', 'compression', 'suspension', 'harnais', 'pendaison',
@@ -1056,7 +1122,7 @@ window.SUAP.PROTOCOLS = [
       { label: 'Plongée', value: 'O₂ 15 L/min + Eau 0,5–1 L', tone: 'danger' },
       { label: 'Opiacés FR < 12', value: 'O₂ + Naloxone (≥ 14 ans)', tone: 'danger' },
       { label: 'ACR si < 30 °C', value: '3 chocs max avant réchauffement', tone: 'warning' },
-      { label: 'Compression >4h', value: 'Garrot avant dégag.', tone: 'danger' },
+      { label: 'Compression >4h', value: 'Garrot si médecin injoignable', tone: 'danger' },
     ],
     steps: [
       {
@@ -1070,13 +1136,14 @@ window.SUAP.PROTOCOLS = [
     subCards: [
       {
         title: 'Accouchement inopiné & Soin au cordon',
-        badge: 'PSE1 · 2👁 4👁',
+        badge: 'PSE2 · 2👁 4👁',
         tone: 'danger',
         bullets: [
-          '4👁 Questionner sur la grossesse. Si imminent : procéder à l’accouchement, préparer zones « maman » et « nouveau-né », dégager le cordon si circulaire autour du cou.',
-          '4👁 Clamper le cordon après 1 minute de vie (sauf urgence vitale). Soin cordon : changer de gants → essuyer zone → 1er clamp (10–15 cm) → pincer/vider cordon → 2nd clamp → couper → protéger extrémité.',
-          '2👁 Protéger spécifiquement le nouveau-né contre le froid (bonnet, pas de courants d’air) et adapter la réanimation si nécessaire.',
-          '4👁 Après la délivrance : procéder ou faire procéder à un massage utérin.',
+          '4👁 Installer sur le côté gauche de préférence (jamais sur le dos). Recueillir : date et lieu prévus, contractions (début, durée, intervalle), perte des eaux (heure, couleur), perte de sang, bébé qui bouge, suivi et problèmes de la grossesse, simple ou multiple, type d’accouchement et présentation, accouchements déjà réalisés. Avis médical.',
+          'Imminent si : envie irrépressible de pousser ou tête visible à la vulve. Accouchement sur place après avis médical : gants, masque, lunettes ; faire pousser pendant les contractions, arrêter de pousser quand la moitié de la tête est sortie, ralentir la sortie, dégager un cordon enroulé autour du cou. Ne jamais tirer sur l’enfant. Noter l’heure de naissance.',
+          '4👁 Cordon : clamper après 1 minute de vie au minimum (dès que possible si le nouveau-né va mal). Changer de gants → essuyer la zone → 1er clamp à 10–15 cm de l’ombilic → pincer et vider 3 à 5 cm → 2nd clamp → couper entre les deux → compresse stérile. Ne jamais tirer dessus.',
+          '2👁 Nouveau-né : voir la carte « Nouveau-né à la naissance » en bas de cette fiche.',
+          '4👁 Délivrance sans équipe médicale : laisser sortir le placenta sans tirer, le recueillir et l’acheminer avec la mère, puis massage utérin (1 minute toutes les 10 minutes, en continu si hémorragie). Massage aussi si le placenta n’est pas sorti au bout de 30 minutes.',
         ],
       },
       {
@@ -1084,29 +1151,32 @@ window.SUAP.PROTOCOLS = [
         badge: 'PSE2 · 1👁 3👁 4👁',
         tone: 'danger',
         bullets: [
-          '1👁 Ingestion / Inhalation : appliquer la conduite à tenir brûlure chimique [Fiche 10].',
+          '4👁 Ingestion ou injection : rechercher toxique, dose, heure et emballages. Ne faire ni vomir ni boire. Transmettre le bilan.',
+          '1👁 Environnement toxique : se protéger, soustraire la victime. Projection sur la peau avec brûlure : brûlure chimique [Fiche 10].',
           '3👁 Opiacés / opioïdes avec respiration < 12 mvt/min et/ou perte de connaissance → Oxygène, retirer les patchs, avis médical, et Naloxone par voie nasale si 14 ans et plus (1 pulvérisation dans une narine).',
           'Pas d’amélioration ou réapparition des signes → renouveler la Naloxone au bout de 2 à 3 min. Respiration < 6 mvt/min → Ventilation artificielle [Fiche 05]. Arrêt cardiaque → débuter la RCP avant la Naloxone.',
         ],
       },
       {
         title: 'Noyade',
-        badge: 'PSE2 · 2👁',
+        badge: 'PSE1 · 1👁 2👁',
         tone: 'danger',
         bullets: [
-          '2👁 Pratiquer une RCP si nécessaire en commençant par les compressions (édition juillet 2026).',
+          '1👁 Sortir la victime au plus vite sans se mettre en danger (éviter d’entrer dans l’eau, bouée, pas seul).',
+          '2👁 Arrêt cardiaque : RCP hors de l’eau seulement (terre ou embarcation), oxygène 15 L/min, sécher le thorax avant le DAE. Secouriste isolé : 5 cycles de RCP avant d’aller alerter.',
+          'Mousse aux lèvres : ne pas insister pour l’enlever. Jamais de claques dans le dos ni de compressions abdominales pour faire sortir l’eau.',
           'Déshabiller, sécher prudemment SANS FRICTIONNER, envelopper dans des couvertures et protéger du vent.',
         ],
       },
       {
         title: 'Accidents liés à la plongée',
-        badge: 'PSE2 · 1👁 2👁 4👁',
+        badge: 'OPT · 1👁 2👁 4👁',
         tone: 'danger',
         bullets: [
-          '1👁 Déséquiper → Déshabiller → Sécher → Réchauffer.',
-          '2👁 Mettre sous oxygène à 15 L/min PEU IMPORTE LA SATURATION.',
-          'Faire boire 0,5 à 1 litre d’eau plate (si conscient/capable) ; aider à prendre de l’aspirine si le médecin le demande dans les 30 premières minutes.',
-          '4👁 Recueillir paramètres de plongée, tables/ordinateur, symptômes…',
+          '1👁 Sortir de l’eau → Déséquiper → Déshabiller → Sécher → Protéger du froid. Au repos, demi-assise si elle préfère.',
+          '2👁 Oxygène au MHC à 15 L/min QUELLE QUE SOIT LA SATURATION, jusqu’à la prise en charge médicale.',
+          'Faire boire 0,5 à 1 litre d’eau plate fractionné sur une heure, sauf trouble de la conscience, vomissements ou refus. Aspirine seulement si le médecin le demande, sans allergie ni saignement.',
+          '4👁 Recueillir : type, lieu, profondeur, durée, paliers, heure de sortie, tables ou ordinateur, plongées des 24 heures précédentes, évènements, heure des symptômes.',
         ],
       },
       {
@@ -1114,9 +1184,11 @@ window.SUAP.PROTOCOLS = [
         badge: 'PSE2 · 2👁 4👁',
         tone: 'info',
         bullets: [
-          'Hypothermie (2👁) : rechercher les signes de vie pendant au moins 1 minute (en cas de doute, débuter la RCP). Dès que la RCP est en cours, mesurer la température : si < 30 °C, 3 chocs maximum tant que la victime n’est pas réchauffée. Légère : réchauffer. Modérée/sévère : réchauffer + oxygène.',
+          'Hypothermie (2👁) : abriter, ôter les vêtements mouillés, mobiliser délicatement (risque d’arrêt cardiaque). Rechercher les signes de vie pendant au moins 1 minute ; en cas de doute, débuter la RCP. Dès que la RCP est en cours, mesurer la température : si < 30 °C, 3 chocs maximum tant que la victime n’est pas réchauffée.',
+          'Légère (35 à 32 °C, frissons) : réchauffement passif. Modérée ou sévère (< 32 °C, sans frisson) : allonger, oxygène, réchauffement actif, évacuation rapide.',
           'Gelures (4👁) : 1er deg (rouge/insensible), 2e (cloques claires), 3e (bleuté/noirâtre, cloque sanglante), 4e (nécrose/amputation).',
-          'Gelures mineures : sécher SANS frictionner, réchauffer 10 min au contact peau du sauveteur. Sévères/graves < 24h : immerger 20–30 min dans eau 37–39 °C (jamais chaleur sèche ni > 39 °C).',
+          'Gelures mineures : sécher SANS frictionner, réchauffer 10 min au contact peau du sauveteur.',
+          'Gelures sévères de moins de 24 h, sans prise en charge médicale rapide : eau à 37–39 °C pendant 20 à 30 min (jamais de chaleur sèche ni > 39 °C). Ne pas réchauffer s’il existe un risque de nouvelle exposition au froid ou si un centre médical est proche.',
         ],
       },
       {
@@ -1124,25 +1196,27 @@ window.SUAP.PROTOCOLS = [
         badge: 'PSE2 · 4👁',
         tone: 'warning',
         bullets: [
-          'Refroidissement passif pour tous.',
-          'Crampe : refroidir et étirements. Insolation : refroidissement actif simple.',
-          'Coup de chaleur et hyperthermie maligne d’effort : refroidissement actif avancé IMPORTANT (plonger dans l’eau froide). Poursuivre jusqu’à disparition des signes neurologiques ET température < 39 °C, ou pendant 15 minutes si la température ne peut pas être mesurée.',
+          'Pour tous : refroidissement passif (endroit frais, ôter les vêtements superflus, pas d’effort) et réhydrater, sauf vomissements.',
+          'Crampe : glace éventuellement, étirements doux et massages. Insolation (≤ 40 °C) : refroidissement actif simple (mouiller, ventiler, linges froids).',
+          'Coup de chaleur (> 40 °C et troubles neurologiques) et hyperthermie maligne d’effort : immerger le corps dans l’eau la plus froide possible, tête hors de l’eau. Poursuivre jusqu’à disparition des signes neurologiques ET température < 39 °C, ou pendant 15 minutes si la température ne peut pas être mesurée.',
+          'Ne pas immerger une victime en arrêt cardiaque ou qui convulse. Bilan complet avant de la verticaliser.',
         ],
       },
       {
         title: 'Compression de membres',
-        badge: 'PSE2 · 1👁 2👁',
+        badge: 'OPT · 1👁 2👁',
         tone: 'danger',
         bullets: [
-          '1👁 Évaluer la durée de compression.',
-          '2👁 Placer un garrot AVANT de dégager si avis médical impossible et durée de compression supérieure à 4 heures.',
+          '1👁 Évaluer la durée de compression, transmettre un bilan : le dégagement se fait en présence d’une équipe médicale.',
+          '2👁 Exceptionnellement, si avis ou équipe médicale impossibles : garrot AVANT de dégager si la compression dépasse 4 heures, ou pour arrêter une hémorragie non accessible.',
         ],
       },
       {
         title: 'Victimes d’explosion (Blast)',
-        badge: 'PSE2 · 1👁',
+        badge: 'OPT · 1👁',
         bullets: [
-          '1👁 Regrouper toutes les victimes.',
+          '1👁 Garantir la sécurité. Nombreuses victimes : les regrouper en un point.',
+          'Bilan systématique pour toute personne exposée, même sans signe : les lésions peuvent apparaître plus de 24 heures après.',
           'Rechercher lésions : Primaire (onde de choc), Secondaire (projection matériaux), Tertiaire (projection victime), Quaternaire (brûlures externes/internes, fumées, produits).',
         ],
       },
@@ -1150,23 +1224,35 @@ window.SUAP.PROTOCOLS = [
         title: 'Syndrome de suspension & Pendaison / Strangulation',
         badge: 'OPT · 1👁 2👁 4👁',
         bullets: [
-          'Suspension : 1👁 dégager rapidement en sécurité, essayer de maintenir l’horizontalité ; 2👁 desserrer harnais + lutte hypothermie si consciente après décrochage.',
-          'Pendaison / Strangulation : 1👁 soutenir la victime, desserrer le lien, allonger en limitant les mouvements du rachis ; 4👁 immobiliser si nécessaire.',
+          'Suspension : 1👁 dégager au plus vite en sécurité ; en attendant, maintenir les membres inférieurs à l’horizontale ; 2👁 consciente après décrochage : allonger, desserrer le harnais, oxygène si nécessaire, lutter contre l’hypothermie.',
+          'Pendaison / Strangulation : 1👁 soutenir la victime en se faisant aider, desserrer et enlever le lien, allonger en limitant les mouvements du rachis, ne pas détruire les objets (preuves) ; 4👁 immobiliser si nécessaire.',
         ],
       },
       {
         title: 'Avalanche, Foudre & Accident électrique',
         badge: 'OPT / PSE2 · 1👁 4👁',
         bullets: [
-          'Avalanche (OPT) : 1👁 CAT asphyxie + traumatisme + hypothermie ; 4👁 noter heures d’ensevelissement et de dégagement.',
-          'Foudre (OPT) : 1👁 analyser mécanisme (direct/indirect), se protéger (petits pas, 3 m, hors clairières, position boule sur sac/corde, éloigner conducteurs).',
-          'Accident électrique (PSE2) : 1👁 sécuriser zone, ne pas sortir d’un véhicule exposé ; 4👁 rechercher lésions par contraction musculaire ou projections.',
+          'Avalanche (OPT) : 1👁 asphyxie + traumatisme + hypothermie, stabiliser le rachis ; repérer une poche d’air devant la bouche au dégagement de la tête ; 4👁 noter les heures d’ensevelissement et de dégagement.',
+          'Foudre (OPT) : on peut toucher un foudroyé. 1👁 se protéger (casque, petits pas, plus de 3 m entre individus, hors arêtes, arbres isolés et clairières, assis en boule sur un sac ou une corde, sans matériel métallique).',
+          'Accident électrique (PSE2) : 1👁 couper le courant avant d’approcher ; véhicule touché par une ligne : les occupants restent dedans ; 4👁 rechercher des lésions par contraction musculaire ou projection ; femme enceinte : le préciser au bilan.',
+        ],
+      },
+      {
+        title: 'Nouveau-né à la naissance',
+        badge: 'PSE2 · 2👁',
+        tone: 'danger',
+        bullets: [
+          'Poser sur le ventre de la mère, sur le côté, peau contre peau, tête dégagée. Examiner : cri ou respiration, tonus. Une pâleur doit être signalée.',
+          'Va bien : sécher par tamponnement, envelopper corps et tête (pas la face), bonnet, surveiller.',
+          'Ne va pas bien (ne respire pas ou mal, ne crie pas, hypotonique) : avis médical en urgence, clamper dès que possible, tête en position neutre, aspirer si nécessaire la bouche puis les narines, puis 40 insufflations à l’air en 1 minute.',
+          'État inchangé : RCP 3 compressions (rythme 120/min) pour 1 insufflation, avec oxygène, sans défibrillateur. Réévaluer chaque minute.',
+          'Selon la fréquence cardiaque : < 60 → RCP · 60 à 100 → insufflations à l’air · > 100 → surveiller étroitement.',
         ],
       },
     ],
     redFlags: [
       'Plongée : O₂ 15 L/min même si SpO₂ = 100 % !',
-      'Noyade (édition juillet 2026) : commencer la RCP par les compressions thoraciques.',
+      'Noyade : pas de manœuvre pour faire sortir l’eau, compressions thoraciques uniquement hors de l’eau.',
     ],
   },
 
@@ -1184,12 +1270,12 @@ window.SUAP.PROTOCOLS = [
     levels: ['PSE1', 'PSE2'],
     regards: ['4e regard'],
     summary:
-      'Fréquence des bilans de surveillance (5 min si détresse vitale, 10 à 15 min sinon), évacuation, désinfection et débriefing / defusing d’équipe.',
-    keywords: ['logi 14', 'surveiller', 'transporter', 'evacuation', '5 min', '10 min', 'brancardage', 'desinfection', 'debriefing', 'defusing'],
+      'Fréquence des bilans de surveillance (5 min si détresse vitale, 10 à 15 min sinon), évacuation, désinfection et débriefing d’équipe.',
+    keywords: ['logi 14', 'surveiller', 'transporter', 'evacuation', '5 min', '10 min', 'brancardage', 'desinfection', 'debriefing', 'soutien psychologique'],
     keyMetrics: [
       { label: 'Avec détresse', value: 'Toutes les 5 min', tone: 'danger' },
       { label: 'Sans détresse', value: 'Toutes les 10 à 15 min', tone: 'info' },
-      { label: 'Post-inter', value: 'Désinfection + Defusing', tone: 'warning' },
+      { label: 'Post-inter', value: 'Désinfection + Débriefing', tone: 'warning' },
     ],
     steps: [
       {
@@ -1198,7 +1284,7 @@ window.SUAP.PROTOCOLS = [
         details: [
           'Détresse vitale présente ? OUI → Bilan de surveillance TOUTES LES 5 MINUTES.',
           'Absence de détresse vitale → Bilan de surveillance TOUTES LES 10 À 15 MINUTES.',
-          'Contenu : réévaluation du 2e au 4e regard + vérification de l’efficacité des gestes et matériels.',
+          'Contenu : reprendre les paramètres physiologiques, la sensation de froid ou de chaud, l’efficacité des gestes effectués. La surveillance est constante, du 2e regard jusqu’à la transmission.',
           'En cas d’évolution → Adapter immédiatement la prise en charge.',
         ],
       },
@@ -1209,16 +1295,16 @@ window.SUAP.PROTOCOLS = [
         ],
       },
       {
-        title: '3. Fin d’intervention & Préservation opérationnelle',
+        title: '3. Fin d’intervention & Soutien de l’équipe',
         details: [
           'Nettoyage et désinfection : Matériel · Véhicule · Locaux.',
-          'Débriefing technique et defusing psychologique de l’équipe.',
-          'Préservation du potentiel opérationnel.',
+          'Débriefing technique de l’opération et temps de répit pour permettre à tous les équipiers de parler.',
+          'Veiller sur les équipiers submergés ou qui s’isolent ; recours possible à des équipes spécialisées (psychologues, médecins, infirmiers formés).',
         ],
       },
     ],
     redFlags: [
-      'Ne jamais négliger le defusing psychologique de l’équipe après une intervention difficile ou pédiatrique.',
+      'Après une intervention éprouvante (proche, enfant, mort violente, nombreuses victimes), chaque secouriste peut demander une aide psychologique.',
     ],
   },
 ];

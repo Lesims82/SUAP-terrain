@@ -322,8 +322,8 @@ window.SUAP = window.SUAP || {};
                   <strong>WALLACE</strong>
                   <span class="s82-chip">Calculateur ↗</span>
                 </button>
-                <button type="button" class="s82-mini-tool" data-s82-tool="malinas" title="Score de Malinas">
-                  Malinas ↗
+                <button type="button" class="s82-mini-tool" data-s82-tool="accouchement" title="Accouchement : éléments à recueillir">
+                  Accouchement ↗
                 </button>
               </div>
             </div>

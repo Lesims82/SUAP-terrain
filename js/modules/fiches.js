@@ -458,7 +458,7 @@ window.SUAP = window.SUAP || {};
       'logi-10': { tool: 'wallace', label: 'Ouvrir Règle de Wallace (Surface brûlée)' },
       'logi-11': { tool: 'glasgow', label: 'Ouvrir Score de Glasgow & EVDA' },
       'logi-12': { tool: 'glasgow', label: 'Ouvrir Score de Glasgow & EVDA' },
-      'logi-13': { tool: 'malinas', label: 'Ouvrir Score de Malinas (Accouchement)' },
+      'logi-13': { tool: 'accouchement', label: 'Ouvrir Accouchement : éléments à recueillir' },
     };
     return map[protocolId] || null;
   }
