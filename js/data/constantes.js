@@ -79,7 +79,7 @@ window.SUAP.CONSTANTES = {
   oxygenScale: [
     { range: '15 à 9 L/min', device: 'Masque Haute Concentration (MHC)', color: 'red', note: 'Détresse vitale sans SpO₂, SpO₂ < 94%, IRC < 89% malgré +1-2 L/min, Intox CO ou fumées d’incendie, Accident de plongée' },
     { range: '9 à 6 L/min', device: 'Masque Simple (MS)', color: 'amber', note: 'Adaptation du débit pour maintenir la cible (adulte/enfant/nourrisson 94–98%, IRC 89–94%)' },
-    { range: '5 à 1 L/min', device: 'Lunettes à oxygène', color: 'blue', note: 'Diminuer le débit tant que l’objectif est atteint ; IRC : +1 à 2 L/min de son débit initial si < 89%' },
+    { range: '6 à 1 L/min', device: 'Lunettes à oxygène', color: 'blue', note: 'Diminuer le débit tant que l’objectif est atteint ; IRC : +1 à 2 L/min de son débit initial si < 89%' },
   ],
 
   oxygenBottles: [

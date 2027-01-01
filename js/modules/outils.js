@@ -462,7 +462,7 @@ window.SUAP = window.SUAP || {};
     const evdaItems = [
       { id: 'E', title: 'E — Éveillé', desc: 'Yeux ouverts, répond spontanément' },
       { id: 'V', title: 'V — Voix', desc: 'Réagit uniquement à l’appel / ordre verbal' },
-      { id: 'D', title: 'D — Douleur', desc: 'Réagit uniquement à une stimulation douloureuse' },
+      { id: 'D', title: 'D — Douleur', desc: 'Réagit uniquement à une pression à la base d’un ongle (aucune autre stimulation douloureuse)' },
       { id: 'A', title: 'A — Aréactif', desc: 'Aucune réaction → Urgence vitale immédiate' },
     ];
 

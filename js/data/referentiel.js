@@ -331,7 +331,7 @@ window.SUAP.PROTOCOLS = [
           'Compression possible ? OUI → Compression manuelle directe.',
           '• Si efficace et besoin de se libérer → Pansement compressif.',
           '• Si compression manuelle ou pansement compressif INEFFICACE, ou compression IMPOSSIBLE :',
-          '  → Zone garrottable (membre) : poser un GARROT (noter l’heure exacte).',
+          '  → Zone garrottable (membre) : poser un GARROT entre la plaie et la racine du membre, idéalement à 5 à 7 cm de la plaie, JAMAIS sur une articulation (noter l’heure exacte).',
           '  → Zone NON garrottable (aisselle, aine, fesses, cou, tête) : Gaze imbibée de substance hémostatique (SH) au contact du saignement, pression 3 minutes minimum et jusqu’à l’arrêt, puis Pansement compressif. Noter l’heure, le nombre et la localisation.',
         ],
       },
@@ -641,7 +641,7 @@ window.SUAP.PROTOCOLS = [
         details: [
           'Débuter à 15 L/min (MHC) si : détresse vitale avec mesure SpO₂ impossible, SpO₂ < 94%, SpO₂ < 89% (IRC) même avec +1 à 2 L/min sur débit habituel, Intoxication CO ou fumées d’incendie, Accident de plongée.',
           'IRC avec SpO₂ < 89% : augmenter d’abord de +1 à 2 L/min par rapport à son débit initial (passer au MHC si objectif non atteint).',
-          'Choix du dispositif selon débit : 15 à 9 L/min = MHC · 9 à 6 L/min = Masque simple (MS) · 5 à 1 L/min = Lunettes.',
+          'Choix du dispositif selon débit : 15 à 9 L/min = MHC · 9 à 6 L/min = Masque simple (MS) · 6 à 1 L/min = Lunettes.',
           'Titration : augmenter si SpO₂ < 94% (IRC < 89%) ; diminuer tant que l’objectif est maintenu (94–98% ; IRC 89–94%).',
           'Protéger contre froid/chaleur/intempéries et surveiller attentivement conscience et respiration.',
           'Crise douloureuse chez une victime drépanocytaire : inhalation d’oxygène également indiquée.',
@@ -1055,7 +1055,7 @@ window.SUAP.PROTOCOLS = [
     keyMetrics: [
       { label: 'Plongée', value: 'O₂ 15 L/min + Eau 0,5–1 L', tone: 'danger' },
       { label: 'Opiacés FR < 12', value: 'O₂ + Naloxone (≥ 14 ans)', tone: 'danger' },
-      { label: 'Hypothermie ACR', value: 'Limiter à 3 chocs', tone: 'warning' },
+      { label: 'ACR si < 30 °C', value: '3 chocs max avant réchauffement', tone: 'warning' },
       { label: 'Compression >4h', value: 'Garrot avant dégag.', tone: 'danger' },
     ],
     steps: [
@@ -1114,7 +1114,7 @@ window.SUAP.PROTOCOLS = [
         badge: 'PSE2 · 2👁 4👁',
         tone: 'info',
         bullets: [
-          'Hypothermie (2👁) : lors de la réanimation, mesurer la température et limiter à 3 chocs. Légère : réchauffer. Modérée/sévère : réchauffer + oxygène.',
+          'Hypothermie (2👁) : rechercher les signes de vie pendant au moins 1 minute (en cas de doute, débuter la RCP). Dès que la RCP est en cours, mesurer la température : si < 30 °C, 3 chocs maximum tant que la victime n’est pas réchauffée. Légère : réchauffer. Modérée/sévère : réchauffer + oxygène.',
           'Gelures (4👁) : 1er deg (rouge/insensible), 2e (cloques claires), 3e (bleuté/noirâtre, cloque sanglante), 4e (nécrose/amputation).',
           'Gelures mineures : sécher SANS frictionner, réchauffer 10 min au contact peau du sauveteur. Sévères/graves < 24h : immerger 20–30 min dans eau 37–39 °C (jamais chaleur sèche ni > 39 °C).',
         ],
@@ -1126,7 +1126,7 @@ window.SUAP.PROTOCOLS = [
         bullets: [
           'Refroidissement passif pour tous.',
           'Crampe : refroidir et étirements. Insolation : refroidissement actif simple.',
-          'Coup de chaleur et hyperthermie maligne d’effort : refroidissement actif avancé IMPORTANT (plonger dans l’eau froide).',
+          'Coup de chaleur et hyperthermie maligne d’effort : refroidissement actif avancé IMPORTANT (plonger dans l’eau froide). Poursuivre jusqu’à disparition des signes neurologiques ET température < 39 °C, ou pendant 15 minutes si la température ne peut pas être mesurée.',
         ],
       },
       {

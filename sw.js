@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v22';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v23';
 // Pages officielles en images : cache à part, rempli par js/modules/captures.js,
 // pour qu'elles ne bloquent jamais l'installation du cœur de l'application.
 const PAGES_CACHE = 'suap-terrain-pages-2026-07-v1';
