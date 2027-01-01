@@ -193,6 +193,12 @@ window.SUAP = window.SUAP || {};
       subtitle: 'Calcul interactif adulte + paumes 1 % (enfant / petites surfaces)',
       keywords: ['wallace', 'brulure', 'surface', 'pourcentage', 'scb', 'enfant', 'nourrisson', 'paume', 'main', 'thermique'],
     },
+    {
+      id: 'ecg',
+      title: 'ECG : placer les électrodes',
+      subtitle: 'Couleurs, membres, thorax C1 à C6, tracé parasité',
+      keywords: ['ecg', 'electrocardiogramme', 'electrode', 'electrodes', 'derivations', 'precordiales', 'thorax', 'couleurs', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'],
+    },
   ];
 
   // Mots d'urgence dont la bonne cible doit toujours sortir en premier

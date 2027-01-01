@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v26';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v27';
 // Pages officielles en images : cache à part, rempli par js/modules/captures.js,
 // pour qu'elles ne bloquent jamais l'installation du cœur de l'application.
 const PAGES_CACHE = 'suap-terrain-pages-2026-07-v1';
@@ -15,6 +15,8 @@ const ASSETS = [
   './assets/icon-512.png',
   './assets/logo-sdis82.jpg',
   './assets/sac-o2-badge.svg',
+  './assets/ecg/membres.webp',
+  './assets/ecg/thorax.webp',
   './js/data/constantes.js',
   './js/data/referentiel.js',
   './js/data/captures.js',
@@ -26,6 +28,7 @@ const ASSETS = [
   './js/modules/fiches.js',
   './js/modules/bilans-sdis82.js',
   './js/modules/outils.js',
+  './js/modules/ecg.js',
   './js/modules/centre.js',
   './js/app.js',
 ];

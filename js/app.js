@@ -75,6 +75,8 @@ window.SUAP = window.SUAP || {};
   }
 
   function switchTab(tabId, subTarget) {
+    // L'ECG est cherché et lié comme un outil, mais il a son propre onglet
+    if (tabId === 'outils' && subTarget === 'ecg') tabId = 'ecg';
     activeTab = tabId;
     document.querySelectorAll('.nav-btn').forEach((b) => {
       b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
@@ -96,6 +98,7 @@ window.SUAP = window.SUAP || {};
     if (activeTab === 'fiches') window.SUAP.FichesModule.render(main);
     else if (activeTab === 'bilans82') window.SUAP.BilansSdis82Module.render(main);
     else if (activeTab === 'outils') window.SUAP.OutilsModule.render(main);
+    else if (activeTab === 'ecg') window.SUAP.EcgModule.render(main);
     else if (activeTab === 'centre') window.SUAP.CentreModule.render(main);
   }
 
