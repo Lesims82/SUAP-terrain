@@ -487,6 +487,7 @@ window.SUAP = window.SUAP || {};
         <div class="card" style="display:flex; flex-direction:column; gap:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <h2 class="protocol-title">Score de Glasgow (GCS)</h2>
+            ${state.gcsPed ? '<span style="font-size:0.74rem; color:var(--text-muted);">Version pédiatrique absente du référentiel PSE 2026</span>' : ''}
             <button id="gcs-ped-toggle" class="chip ${state.gcsPed ? 'active' : ''}">
               ${state.gcsPed ? '👶 Mode Pédiatrique (< 2 ans)' : '🧑 Mode Adulte / Enfant'}
             </button>
@@ -726,6 +727,7 @@ window.SUAP = window.SUAP || {};
     body.innerHTML = `
       <div class="card" style="display:flex; flex-direction:column; gap:12px;">
         <h2 class="protocol-title">Score de Malinas — Accouchement Inopiné</h2>
+        <span style="font-size:0.74rem; color:var(--text-muted);">Score absent du référentiel PSE 2026 : aide à la transmission, l’avis médical décide.</span>
 
         <div class="score-banner ${tone}">
           <div style="font-size:0.86rem; font-weight:700;">${verdict}</div>
@@ -862,9 +864,14 @@ window.SUAP = window.SUAP || {};
   // 6. NORMES CONSTANTES PAR ÂGE
   // -------------------------------------------------------------------------
   function renderNormes(body) {
+    // * = valeur absente du référentiel PSE juillet 2026
+    const star = (n, field) => (n.notInReferentiel.includes(field) ? ' *' : '');
     body.innerHTML = `
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <div class="section-label"><span>Constantes & Paramètres RCP par âge (DGSCGC 2026)</span></div>
+        <div class="section-label"><span>Constantes & Paramètres RCP par âge</span></div>
+        <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">
+          Référentiel PSE juillet 2026 (p. 83, 88, 139), sauf les valeurs marquées * : repères absents de ce référentiel, à confirmer avec ton SDIS.
+        </p>
         ${window.SUAP.CONSTANTES.ageNorms
           .map(
             (n) => `
@@ -880,17 +887,17 @@ window.SUAP = window.SUAP || {};
               <div class="metric-box">
                 <div class="metric-label">FR normale</div>
                 <div class="metric-value">${n.frNormal}</div>
-                <div style="font-size:0.7rem; color:var(--amber);">${n.frAlert}</div>
+                <div style="font-size:0.7rem; color:var(--amber);">${n.frAlert}${star(n, 'frAlert')}</div>
               </div>
               <div class="metric-box">
                 <div class="metric-label">FC normale</div>
                 <div class="metric-value">${n.fcNormal}</div>
-                <div style="font-size:0.7rem; color:var(--red);">${n.fcAlert}</div>
+                <div style="font-size:0.7rem; color:var(--red);">${n.fcAlert}${star(n, 'fcAlert')}</div>
               </div>
               <div class="metric-box">
                 <div class="metric-label">Pression Artérielle</div>
-                <div class="metric-value">${n.pasNormal}</div>
-                <div style="font-size:0.7rem; color:var(--red);">Alerte ${n.pasAlert}</div>
+                <div class="metric-value">${n.pasNormal}${star(n, 'pasNormal')}</div>
+                <div style="font-size:0.7rem; color:var(--red);">Alerte ${n.pasAlert}${star(n, 'pasAlert')}</div>
               </div>
               <div class="metric-box info">
                 <div class="metric-label">Ventil. seule</div>

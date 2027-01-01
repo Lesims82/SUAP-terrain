@@ -138,7 +138,7 @@ window.SUAP = window.SUAP || {};
     ecrasement: ['compression', '4h', 'garrot'],
     novi: ['nombreuses victimes', 'triage', 'reperage', 'noir', 'rouge', 'jaune', 'vert', 'prv'],
     triage: ['novi', 'nombreuses victimes', 'reperage'],
-    surveillance: ['5 min', '10 min', 'transporter', 'evacuation', 'defusing'],
+    surveillance: ['5 min', '10 à 15 min', 'transporter', 'evacuation', 'defusing'],
 
     // Matériel / Inventaire Mon Centre
     vsav: ['sac o2', 'pharmacie', 'inventaire', 'lot o2', 'mon centre'],
@@ -194,6 +194,13 @@ window.SUAP = window.SUAP || {};
       keywords: ['wallace', 'brulure', 'surface', 'pourcentage', 'scb', 'paume', 'main', 'thermique'],
     },
   ];
+
+  // Mots d'urgence dont la bonne cible doit toujours sortir en premier
+  const DIRECT_TARGETS = {
+    garrot: 'logi-03',
+    naloxone: 'logi-13:sub:1',
+    rachis: 'logi-11',
+  };
 
   const POPULAR_SUGGESTIONS = [
     { label: 'ACR / RCP', query: 'acr' },
@@ -507,7 +514,9 @@ window.SUAP = window.SUAP || {};
       });
     });
 
-    results.sort((a, b) => b.score - a.score);
+    const directKey = Object.keys(DIRECT_TARGETS).find((k) => normQ.length >= 4 && k.startsWith(normQ));
+    const directId = directKey && DIRECT_TARGETS[directKey];
+    results.sort((a, b) => (b.id === directId) - (a.id === directId) || b.score - a.score);
     return results.slice(0, limit);
   }
 

@@ -332,7 +332,7 @@ window.SUAP.PROTOCOLS = [
           '• Si efficace et besoin de se libérer → Pansement compressif.',
           '• Si compression manuelle ou pansement compressif INEFFICACE, ou compression IMPOSSIBLE :',
           '  → Zone garrottable (membre) : poser un GARROT (noter l’heure exacte).',
-          '  → Zone NON garrottable (cou, aisselle, aine, tronc) : Gaze imbibée de substance hémostatique (SH) + Pansement compressif.',
+          '  → Zone NON garrottable (aisselle, aine, fesses, cou, tête) : Gaze imbibée de substance hémostatique (SH) au contact du saignement, pression 3 minutes minimum et jusqu’à l’arrêt, puis Pansement compressif. Noter l’heure, le nombre et la localisation.',
         ],
       },
       {
@@ -390,6 +390,8 @@ window.SUAP.PROTOCOLS = [
     ],
     neverDo: [
       'Ne jamais desserrer un garrot une fois serré sans ordre médical.',
+      'Ne jamais poser une gaze hémostatique au contact d’organes ou de viscères, ni sur une plaie avec corps étranger.',
+      'Ne jamais retirer une gaze hémostatique une fois en place.',
     ],
   },
 
@@ -490,7 +492,7 @@ window.SUAP.PROTOCOLS = [
       {
         title: '1. Absence de respiration pouvant précéder la réanimation (PSE2)',
         details: [
-          'Intoxication opiacés / opioïdes avec respiration < 6 mvts/min → Ventilation artificielle (oralement ou matériel) : Adulte 10/min · Enfant 20/min · Nourrisson 30/min.',
+          'Intoxication opiacés / opioïdes avec respiration < 6 mvts/min → Ventilation artificielle (oralement ou matériel) : Adulte et Enfant 10/min · Nourrisson 20/min. Naloxone : voir [Fiche 13].',
           'Nouveau-né à la naissance → Aspiration de mucosités si nécessaire → si état inchangé : Ventilation artificielle (40 insufflations).',
           'Signes de récupération (bouge, ouvre les yeux, respire normalement) → Retour 2e regard. Si NON → Signes d’arrêt cardiaque.',
         ],
@@ -502,7 +504,7 @@ window.SUAP.PROTOCOLS = [
           'ADULTE : 30 compressions (2 mains) → 2 insufflations → Oxygène 15 L/min → Pose du défibrillateur (DAE).',
           'ENFANT / NOURRISSON : 15 compressions (Enfant : 1 main | Nourrisson : 2 pouces) → 2 insufflations → Oxygène 15 L/min → Pose du DAE adapté à l’enfant.',
           'NOUVEAU-NÉ À LA NAISSANCE : 3 compressions (2 pouces) → 1 insufflation → Oxygène 15 L/min.',
-          'Intoxication opiacés / opioïdes suspectée ? OUI → Administrer de la NALOXONE (voie nasale).',
+          'Intoxication opiacés / opioïdes suspectée ? OUI → Administrer de la NALOXONE (voie nasale, 14 ans et plus) APRÈS avoir débuté la RCP.',
         ],
       },
       {
@@ -519,7 +521,7 @@ window.SUAP.PROTOCOLS = [
         critical: true,
         details: [
           'Signes de récupération présents ? → Évaluer les fonctions vitales : surveillance constante de la conscience et de la ventilation, GARDER LA VICTIME SUR LE DOS, se tenir prêt à reprendre la RCP.',
-          'Pas de signes de récupération mais POULS PRÉSENT (si prise de pouls autorisée par entité) → Continuer les insufflations seules : Adulte 10/min · Enfant 20/min · Nourrisson 30/min.',
+          'Pas de signes de récupération mais POULS PRÉSENT (si prise de pouls autorisée par entité) → Continuer les insufflations seules : Adulte et Enfant 10/min · Nourrisson 20/min · Nouveau-né 30/min.',
           'Absence de pouls → Poursuivre la RCP sans interruption.',
         ],
       },
@@ -545,11 +547,11 @@ window.SUAP.PROTOCOLS = [
     regards: ['2e regard'],
     quickAccess: true,
     summary:
-      'Victime qui a perdu connaissance et respire : PLS à 1 si origine connue non traumatique, sinon stabilisation rachis + LVA menton + avis médical (PLS à 2 ou maintien allongé).',
+      'Victime qui a perdu connaissance et respire : PLS à 1 si origine connue non traumatique, sinon stabilisation rachis + LVA menton + maintien sur le dos, PLS à 2 seulement sur indication médicale.',
     keywords: ['logi 06', 'pls', 'perte de connaissance', 'inconscient', 'rachis', 'aspiration', 'oxygene', 'lva'],
     keyMetrics: [
       { label: 'Non traumatique', value: 'PLS à 1 secouriste', tone: 'info' },
-      { label: 'Trauma / Inconnu', value: 'Stabiliser + Avis méd.', tone: 'danger' },
+      { label: 'Trauma / Inconnu', value: 'Sur le dos + Avis méd.', tone: 'danger' },
       { label: 'Encombrement', value: 'Aspirer sécrétions', tone: 'warning' },
     ],
     steps: [
@@ -559,10 +561,10 @@ window.SUAP.PROTOCOLS = [
         details: [
           'Origine CONNUE et NON TRAUMATIQUE → Position Latérale de Sécurité (PLS) à 1 secouriste.',
           'Origine INCONNUE ou TRAUMATIQUE :',
-          '• Maintenir allongé + Stabiliser le rachis cervical.',
+          '• Laisser SUR LE DOS + Stabiliser la tête à deux mains.',
           '• LVA par élévation du menton → Poursuivre l’intervention et prendre un AVIS MÉDICAL :',
-          '  - Si demande médicale de maintenir allongé → Maintenir allongé sous contrôle constant des VA.',
-          '  - Sinon → Position Latérale de Sécurité (PLS) à 2 secouristes.',
+          '  - Position Latérale de Sécurité (PLS) à 2 secouristes SEULEMENT sur indication médicale.',
+          '  - Sinon → Laisser sur le dos, sous contrôle constant des VA.',
         ],
       },
       {
@@ -622,7 +624,7 @@ window.SUAP.PROTOCOLS = [
         details: [
           'Apprécier : somnolence/angoisse/agitation, pâleurs (extrémités, paupière interne, lèvres), marbrures cutanées (face antérieure genoux), peau moite, sueurs froides, pouls radial non perceptible alors que pouls carotidien perçu.',
           'Mesurer : TRC > 2 sec · FC < 40 ou > 120 bat/min · PAS < 90 mmHg ou diminuée de 30% chez la victime hypertendue.',
-          'CAT : Position d’attente allongée → Réchauffer → Poursuivre bilan (O₂ si indiqué).',
+          'CAT : Position d’attente allongée → Inhalation d’oxygène d’emblée, puis adapter à la SpO₂ → Réchauffer → Poursuivre bilan.',
         ],
       },
       {
@@ -637,16 +639,17 @@ window.SUAP.PROTOCOLS = [
       {
         title: '4. Règle officielle d’Inhalation d’Oxygène (Édition 2026)',
         details: [
-          'Débuter à 15 L/min (MHC) si : détresse vitale avec mesure SpO₂ impossible, SpO₂ < 94%, SpO₂ < 89% (IRC) même avec +1 à 2 L/min sur débit habituel, Intoxication CO, Accident de plongée.',
+          'Débuter à 15 L/min (MHC) si : détresse vitale avec mesure SpO₂ impossible, SpO₂ < 94%, SpO₂ < 89% (IRC) même avec +1 à 2 L/min sur débit habituel, Intoxication CO ou fumées d’incendie, Accident de plongée.',
           'IRC avec SpO₂ < 89% : augmenter d’abord de +1 à 2 L/min par rapport à son débit initial (passer au MHC si objectif non atteint).',
           'Choix du dispositif selon débit : 15 à 9 L/min = MHC · 9 à 6 L/min = Masque simple (MS) · 5 à 1 L/min = Lunettes.',
           'Titration : augmenter si SpO₂ < 94% (IRC < 89%) ; diminuer tant que l’objectif est maintenu (94–98% ; IRC 89–94%).',
           'Protéger contre froid/chaleur/intempéries et surveiller attentivement conscience et respiration.',
+          'Crise douloureuse chez une victime drépanocytaire : inhalation d’oxygène également indiquée.',
         ],
       },
     ],
     redFlags: [
-      'Intoxication CO et Accident de plongée : 15 L/min au MHC SYSTÉMATIQUEMENT quelle que soit la SpO₂.',
+      'Intoxication CO, fumées d’incendie et Accident de plongée : 15 L/min au MHC SYSTÉMATIQUEMENT quelle que soit la SpO₂.',
     ],
   },
 
@@ -797,7 +800,7 @@ window.SUAP.PROTOCOLS = [
     keywords: ['logi 10', 'brulure', 'thermique', 'electrique', 'chimique', 'wallace', 'refroidir', 'rinçage', 'suie', 'fumee', 'ingestion'],
     keyMetrics: [
       { label: 'Refroidir grave', value: '10 à 20 min', tone: 'info' },
-      { label: 'Délai utile', value: '≤ 30 min post-brûlure', tone: 'warning' },
+      { label: 'Refroidir si', value: '< 30 min · < 20 % (enf. < 10 %)', tone: 'warning' },
       { label: 'Paume + doigts', value: '= 1 % surface', tone: 'info' },
       { label: 'Ingestion chim.', value: 'NE PAS faire vomir', tone: 'danger' },
     ],
@@ -806,7 +809,7 @@ window.SUAP.PROTOCOLS = [
         title: '1. Brûlure THERMIQUE / ÉLECTRIQUE',
         critical: true,
         details: [
-          'Vérifier les conditions : victime consciente + pas de détresse circulatoire + brûlure ≤ 30 minutes ? Si délai > 30 min ou détresse → Poursuite du bilan / Détresses vitales [Fiche 07].',
+          'Refroidir SEULEMENT si : victime consciente + pas de détresse circulatoire + brûlure de moins de 30 minutes + surface < 20 % chez l’adulte, < 10 % chez l’enfant ou le nourrisson. Sinon → Poursuite du bilan / Détresses vitales [Fiche 07].',
           'Brûlure SIMPLE : refroidir jusqu’à disparition de la douleur → Avis médical si antitétanique non à jour ou infection dans les 24h.',
           'Brûlure GRAVE : refroidir 10 minutes minimum, idéalement 20 minutes ou jusqu’à consignes médicales (avec alerte régulation).',
           'Ôter (ou faire ôter) les vêtements — SAUF ceux qui adhèrent à la peau — et les bijoux, tout en arrosant.',
@@ -961,7 +964,7 @@ window.SUAP.PROTOCOLS = [
           '1er regard → 2e et 3e regards → Soustraire la victime à la cause.',
           'Installer en position d’attente [Fiche 08] → Réaliser le 4e regard (OPQRST / MHTAF / constantes).',
           'Médicament (sur demande de la victime ou du médecin) → Aide à la prise de médicament.',
-          'Sucre (sur demande de la victime ou du médecin) → Aide à la prise de sucre.',
+          'Sucre (sur demande de la victime ou du médecin) → Aide à la prise de sucre, uniquement si la victime est réveillée, réactive et capable d’avaler.',
           'Prendre un AVIS MÉDICAL → Protéger → Poursuivre l’intervention.',
         ],
       },
@@ -972,7 +975,7 @@ window.SUAP.PROTOCOLS = [
         badge: 'PSE2',
         tone: 'danger',
         bullets: [
-          'Allonger strictement (dos ou côté).',
+          'Allonger strictement à l’horizontale, à plat ; PLS si nausées et vomissements.',
           'Prendre une glycémie capillaire systématique.',
           'Évaluer le score de l’Accident Vasculaire Cérébral (FAST) et noter l’heure exacte de début.',
         ],
@@ -1007,7 +1010,7 @@ window.SUAP.PROTOCOLS = [
         tone: 'warning',
         bullets: [
           'Prendre une glycémie capillaire.',
-          'Si mesure < 0,6 g/L (60 mg/dL ou 3,3 mmol/L) : resucrer adulte = 4 sucres | enfant = 2 ou 3 sucres.',
+          'SEULEMENT si la victime est réveillée, réactive et capable d’avaler, et si mesure < 0,6 g/L (60 mg/dL ou 3,3 mmol/L) ou origine du malaise inconnue : resucrer adulte = 4 sucres | enfant = 2 ou 3 sucres.',
           'Contrôler à l’issue de 10 à 15 min ; si pas d’amélioration après 15 min, resucrer de nouveau.',
         ],
       },
@@ -1023,6 +1026,9 @@ window.SUAP.PROTOCOLS = [
     ],
     redFlags: [
       'Seuil officiel DGSCGC 2026 pour le resucrage protocole : < 0,6 g/L (3,3 mmol/L) — 4 sucres chez l’adulte, 2 à 3 chez l’enfant.',
+    ],
+    neverDo: [
+      'Ne jamais donner de sucre à une victime qui n’est pas réveillée, réactive et capable d’avaler.',
     ],
   },
 
@@ -1048,7 +1054,7 @@ window.SUAP.PROTOCOLS = [
     ],
     keyMetrics: [
       { label: 'Plongée', value: 'O₂ 15 L/min + Eau 0,5–1 L', tone: 'danger' },
-      { label: 'Opiacés <6/min', value: 'Naloxone / 3 min (>14a)', tone: 'danger' },
+      { label: 'Opiacés FR < 12', value: 'O₂ + Naloxone (≥ 14 ans)', tone: 'danger' },
       { label: 'Hypothermie ACR', value: 'Limiter à 3 chocs', tone: 'warning' },
       { label: 'Compression >4h', value: 'Garrot avant dégag.', tone: 'danger' },
     ],
@@ -1079,8 +1085,8 @@ window.SUAP.PROTOCOLS = [
         tone: 'danger',
         bullets: [
           '1👁 Ingestion / Inhalation : appliquer la conduite à tenir brûlure chimique [Fiche 10].',
-          '3👁 Opiacés / opioïdes avec respiration < 12 mvt/min → Oxygène.',
-          '4👁 Respiration < 6 mvt/min et âge > 14 ans → Naloxone par voie nasale (absence d’évolution ou réapparition des signes : 1 injection toutes les 3 min).',
+          '3👁 Opiacés / opioïdes avec respiration < 12 mvt/min et/ou perte de connaissance → Oxygène, retirer les patchs, avis médical, et Naloxone par voie nasale si 14 ans et plus (1 pulvérisation dans une narine).',
+          'Pas d’amélioration ou réapparition des signes → renouveler la Naloxone au bout de 2 à 3 min. Respiration < 6 mvt/min → Ventilation artificielle [Fiche 05]. Arrêt cardiaque → débuter la RCP avant la Naloxone.',
         ],
       },
       {
@@ -1089,7 +1095,7 @@ window.SUAP.PROTOCOLS = [
         tone: 'danger',
         bullets: [
           '2👁 Pratiquer une RCP si nécessaire en commençant par les compressions (édition juillet 2026).',
-          'Sécher en frictionnant et lutter contre l’hypothermie.',
+          'Déshabiller, sécher prudemment SANS FRICTIONNER, envelopper dans des couvertures et protéger du vent.',
         ],
       },
       {
@@ -1178,11 +1184,11 @@ window.SUAP.PROTOCOLS = [
     levels: ['PSE1', 'PSE2'],
     regards: ['4e regard'],
     summary:
-      'Fréquence des bilans de surveillance (5 min si détresse vitale, 10 min sinon), évacuation, désinfection et débriefing / defusing d’équipe.',
+      'Fréquence des bilans de surveillance (5 min si détresse vitale, 10 à 15 min sinon), évacuation, désinfection et débriefing / defusing d’équipe.',
     keywords: ['logi 14', 'surveiller', 'transporter', 'evacuation', '5 min', '10 min', 'brancardage', 'desinfection', 'debriefing', 'defusing'],
     keyMetrics: [
       { label: 'Avec détresse', value: 'Toutes les 5 min', tone: 'danger' },
-      { label: 'Sans détresse', value: 'Toutes les 10 min', tone: 'info' },
+      { label: 'Sans détresse', value: 'Toutes les 10 à 15 min', tone: 'info' },
       { label: 'Post-inter', value: 'Désinfection + Defusing', tone: 'warning' },
     ],
     steps: [
@@ -1191,7 +1197,7 @@ window.SUAP.PROTOCOLS = [
         critical: true,
         details: [
           'Détresse vitale présente ? OUI → Bilan de surveillance TOUTES LES 5 MINUTES.',
-          'Absence de détresse vitale → Bilan de surveillance TOUTES LES 10 MINUTES.',
+          'Absence de détresse vitale → Bilan de surveillance TOUTES LES 10 À 15 MINUTES.',
           'Contenu : réévaluation du 2e au 4e regard + vérification de l’efficacité des gestes et matériels.',
           'En cas d’évolution → Adapter immédiatement la prise en charge.',
         ],
