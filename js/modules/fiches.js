@@ -68,7 +68,7 @@ window.SUAP = window.SUAP || {};
           id="protocol-search"
           class="search-input"
           type="search"
-          placeholder="Recherche intelligente : symptôme, geste, outil, matériel VSAV..."
+          placeholder="Symptôme, geste, outil, matériel, référentiel…"
           value="${escapeHtml(state.query)}"
           autocomplete="off"
           aria-autocomplete="list"
@@ -104,7 +104,9 @@ window.SUAP = window.SUAP || {};
       }
       closeDropdown();
 
-      if (item.type === 'fiche') {
+      if (item.type === 'official') {
+        window.SUAP.CapturesModule.open(item.pages, item.startIndex);
+      } else if (item.type === 'fiche') {
         openProtocol(item.protocolId);
       } else if (item.type === 'subcard') {
         openProtocol(item.protocolId, false, false, item.subCardIndex);
@@ -187,7 +189,16 @@ window.SUAP = window.SUAP || {};
       }
 
       // Suggestions intelligentes multi-sources
-      const suggestions = SE.searchAll(q, 10);
+      // Le référentiel officiel passe après les 2 meilleurs résultats de l'appli,
+      // pour rester visible sans faire défiler toute la liste
+      const appResults = SE.searchAll(q, 10);
+      const officialResults = window.SUAP.OfficialSearch.search(q, 4);
+      const groups = [
+        { label: 'Fiches, outils et matériel de l’appli', items: appResults.slice(0, 2) },
+        { label: '📖 Référentiel officiel PSE 2026', items: officialResults },
+        { label: 'Autres résultats de l’appli', items: appResults.slice(2) },
+      ].filter((g) => g.items.length);
+      const suggestions = groups.flatMap((g) => g.items);
       state.lastSuggestions = suggestions;
       if (state.selectedIndex >= suggestions.length) {
         state.selectedIndex = suggestions.length - 1;
@@ -207,17 +218,20 @@ window.SUAP = window.SUAP || {};
         subcard: '🎯',
         tool: '⚡',
         materiel: '🚑',
+        official: '📖',
       };
 
-      dropdown.innerHTML = `
-        <div class="ac-section-title" style="padding:8px 12px 4px;">
-          <span>Autocomplétion terrain (${suggestions.length})</span>
-          <span>↑↓ · Entrée</span>
-        </div>
+      let rank = -1;
+      dropdown.innerHTML = groups
+        .map(
+          (g) => `
+        <div class="ac-section-title ac-results-title"><span>${g.label}</span></div>
         <div class="ac-list">
-          ${suggestions
-            .map(
-              (item, idx) => `
+          ${g.items
+            .map((item) => {
+              rank += 1;
+              const idx = rank;
+              return `
             <button
               type="button"
               role="option"
@@ -228,17 +242,19 @@ window.SUAP = window.SUAP || {};
               <span class="ac-icon" aria-hidden="true">${typeIcon[item.type] || '📋'}</span>
               <div class="ac-body">
                 <div class="ac-top">
-                  <span class="ac-title">${SE.highlightMatch(item.title, q)}</span>
+                  <span class="ac-title">${SE.highlightMatch(item.title, item.mark || q)}</span>
                   <span class="badge badge-${item.badgeTone === 'danger' ? 'danger' : item.badgeTone === 'warning' ? 'pse1' : item.badgeTone === 'success' ? 'regard' : 'pse2'}">${escapeHtml(item.badge)}</span>
                 </div>
-                <div class="ac-sub">${SE.highlightMatch(item.subtitle, q)}</div>
+                <div class="ac-sub">${SE.highlightMatch(item.subtitle, item.mark || q)}</div>
               </div>
             </button>
-          `
-            )
+          `;
+            })
             .join('')}
         </div>
-      `;
+      `
+        )
+        .join('');
 
       dropdown.querySelectorAll('[data-ac-idx]').forEach((btn) => {
         btn.addEventListener('mousedown', (e) => e.preventDefault());
@@ -254,6 +270,7 @@ window.SUAP = window.SUAP || {};
       const quickItems = window.SUAP.PROTOCOLS.filter((p) => p.quickAccess);
       const filtered = SE.filterProtocols(state.query, state.category);
       const q = state.query.trim();
+      const official = q ? window.SUAP.OfficialSearch.search(q, 10) : [];
 
       contentEl.innerHTML = `
         ${
@@ -339,7 +356,34 @@ window.SUAP = window.SUAP || {};
                 </div>`
           }
         </section>
+
+        ${
+          official.length
+            ? `<section id="official-results">
+                <div class="section-label"><span>📖 Référentiel officiel PSE 2026</span></div>
+                <div class="protocol-list">
+                  ${official
+                    .map(
+                      (o, i) => `
+                    <button class="protocol-card standard" data-open-official="${i}">
+                      <div class="protocol-top">
+                        <span class="protocol-code">${escapeHtml(o.meta)}</span>
+                        <span class="badge badge-pse2">${escapeHtml(o.badge)}</span>
+                      </div>
+                      <h2 class="protocol-title">${SE.highlightMatch(o.title, o.mark)}</h2>
+                      <p class="protocol-summary">${SE.highlightMatch(o.subtitle, o.mark)}</p>
+                    </button>`
+                    )
+                    .join('')}
+                </div>
+              </section>`
+            : ''
+        }
       `;
+
+      contentEl.querySelectorAll('[data-open-official]').forEach((btn) => {
+        btn.addEventListener('click', () => executeSuggestion(official[Number(btn.getAttribute('data-open-official'))]));
+      });
 
       const resetBtn = contentEl.querySelector('#reset-search-btn');
       if (resetBtn) {

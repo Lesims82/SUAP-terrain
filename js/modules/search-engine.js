@@ -580,6 +580,7 @@ window.SUAP = window.SUAP || {};
 
   window.SUAP.SearchEngine = {
     normalize,
+    levenshtein,
     highlightMatch,
     searchAll,
     filterProtocols,

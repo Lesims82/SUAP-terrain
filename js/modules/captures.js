@@ -55,10 +55,10 @@ window.SUAP = window.SUAP || {};
     });
   }
 
-  function open(list) {
+  function open(list, startIndex) {
     if (!list.length || isOpen) return;
     pages = list;
-    index = 0;
+    index = startIndex || 0;
     zoomed = false;
     isOpen = true;
     closing = false;
@@ -240,5 +240,5 @@ window.SUAP = window.SUAP || {};
     await Promise.all(Array.from({ length: PARALLEL_DOWNLOADS }, worker));
   }
 
-  window.SUAP.CapturesModule = { buttonHtml, bind, downloadMissingPages };
+  window.SUAP.CapturesModule = { buttonHtml, bind, open, downloadMissingPages };
 })();
