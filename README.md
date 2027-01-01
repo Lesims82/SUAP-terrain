@@ -33,7 +33,7 @@ Application terrain mobile-first **100 % hors-ligne** (PWA zéro-dépendance) co
    - **Onglet ECG** : préparation, couleurs et position des 10 électrodes sur les schémas officiels, tracé parasité (fiche 04FT11, p. 92 à 94).
 
 3. **Mon Centre — Inventaire VSAV**
-   - Vérification complète du VSAV par emplacement / coffre (`☐ À vérifier` → `✅ OK` → `⚠️ Anomalie / HS`), barre de progression, recherche instantanée, export PDF A4 avec logo SDIS 82, rapport d'anomalies copiable en 1 clic et sauvegarde / import JSON.
+   - Vérification complète du VSAV par emplacement / coffre (`☐ À vérifier` → `✅ OK` → `⚠️ Anomalie / HS`), barre de progression, recherche instantanée, export PDF A4, rapport d'anomalies copiable en 1 clic et sauvegarde / import JSON.
 
 ---
 

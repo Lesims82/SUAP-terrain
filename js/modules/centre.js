@@ -62,7 +62,6 @@ window.SUAP = window.SUAP || {};
     };
   }
 
-  const SDIS82_LOGO_IMG = `<img src="./assets/logo-sdis82.jpg" alt="Logo Sapeurs-Pompiers Tarn-et-Garonne" class="ps-logo-sdis" />`;
 
   const SAC_O2_BADGE_SVG = `
     <svg class="ps-sac-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100" fill="none">
@@ -293,7 +292,6 @@ window.SUAP = window.SUAP || {};
     return `
       <header class="ps-header">
         <div class="ps-header-left">
-          ${SDIS82_LOGO_IMG}
           <div>
             <div class="ps-org">Service départemental d’incendie et de secours<br/>de Tarn-et-Garonne (SDIS 82)</div>
             <div class="ps-org-sub">SSSM — Pharmacie · 4 rue Ernest Pécou · 82000 MONTAUBAN</div>
@@ -406,7 +404,6 @@ window.SUAP = window.SUAP || {};
         <div class="modal-sheet" role="dialog" aria-modal="true" style="max-width:520px;">
           <div class="modal-header">
             <div style="display:flex; align-items:center; gap:10px;">
-              <img src="./assets/logo-sdis82.jpg" alt="Logo SDIS 82" style="width:42px; height:42px; border-radius:6px; object-fit:contain; background:#fff; border:1px solid var(--border);" />
               <div>
                 <h2 class="protocol-title" style="font-size:1.05rem;">Exporter / Imprimer en PDF</h2>
                 <p class="protocol-summary">${escapeHtml(inv.label)}</p>
@@ -446,7 +443,7 @@ window.SUAP = window.SUAP || {};
             </div>
 
             <div class="alert-box alert-info" style="font-size:0.8rem;">
-              💡 Dans la fenêtre d’impression qui s’ouvre, choisis <strong>« Enregistrer au format PDF »</strong> (PC/Android) ou <strong>Partager → Imprimer → pincer l’aperçu</strong> (iPhone) pour enregistrer le PDF avec les logos SDIS 82.
+              💡 Dans la fenêtre d’impression qui s’ouvre, choisis <strong>« Enregistrer au format PDF »</strong> (PC/Android) ou <strong>Partager → Imprimer → pincer l’aperçu</strong> (iPhone) pour enregistrer le PDF.
             </div>
 
             <button type="button" id="launch-print-btn" class="btn btn-primary btn-block">
@@ -526,7 +523,6 @@ window.SUAP = window.SUAP || {};
       <section class="card" style="display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
           <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
-            <img src="./assets/logo-sdis82.jpg" alt="Logo Sapeurs-Pompiers Tarn-et-Garonne" style="width:48px; height:48px; border-radius:8px; object-fit:contain; background:#fff; border:1px solid var(--border); flex-shrink:0;" />
             <div style="min-width:0;">
               <span class="protocol-code">MON CENTRE · ${escapeHtml(inv.subtitle)}</span>
               ${

@@ -1869,13 +1869,6 @@ html:not(.day-mode) .s82-red-letter {
     gap: 10px;
   }
 
-  .ps-logo-sdis {
-    width: 62px;
-    height: 62px;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
   .ps-org {
     font-size: 9.5pt;
     font-weight: 700;

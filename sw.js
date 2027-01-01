@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v29';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v30';
 // Pages officielles en images : cache à part, rempli par js/modules/captures.js,
 // pour qu'elles ne bloquent jamais l'installation du cœur de l'application.
 const PAGES_CACHE = 'suap-terrain-pages-2026-07-v1';
@@ -13,7 +13,6 @@ const ASSETS = [
   './assets/apple-touch-icon.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './assets/logo-sdis82.jpg',
   './assets/sac-o2-badge.svg',
   './assets/ecg/membres.webp',
   './assets/ecg/thorax.webp',
