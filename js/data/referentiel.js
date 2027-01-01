@@ -1,5 +1,12 @@
 window.SUAP = window.SUAP || {};
 
+// Dernière comparaison des fiches avec le texte officiel (assistée par IA).
+window.SUAP.LAST_COMPARISON = '01/01/2027';
+
+// Relecture humaine, à remplir fiche par fiche quand elle est faite.
+// Exemple : 'logi-03': { by: 'Formateur PSE', date: '15/02/2027' }
+window.SUAP.REVIEWS = {};
+
 window.SUAP.CATEGORIES = [
   { id: 'all', label: 'Toutes (Fiches 00–14)' },
   { id: 'general', label: 'Processus & Sécurité' },

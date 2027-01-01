@@ -2,6 +2,7 @@ window.SUAP = window.SUAP || {};
 
 (function () {
   const THEME_KEY = 'suap_terrain_theme_v2';
+  const GLOVES_KEY = 'suap_terrain_gants_v1';
   let activeTab = 'fiches';
   let toastTimer = null;
 
@@ -26,6 +27,18 @@ window.SUAP = window.SUAP || {};
     if (metaTheme) metaTheme.setAttribute('content', isDay ? '#f1f5f9' : '#070A12');
     try {
       localStorage.setItem(THEME_KEY, mode);
+    } catch (_) {}
+  }
+
+  function glovesOn() {
+    return document.documentElement.classList.contains('gloves');
+  }
+
+  // Mode gants : tous les boutons des écrans et des fiches agrandis
+  function setGloves(on) {
+    document.documentElement.classList.toggle('gloves', on);
+    try {
+      localStorage.setItem(GLOVES_KEY, on ? '1' : '');
     } catch (_) {}
   }
 
@@ -102,22 +115,39 @@ window.SUAP = window.SUAP || {};
     else if (activeTab === 'installer') window.SUAP.InstallModule.render(main);
   }
 
+  // Nouvelle version téléchargée en entier : on prévient, sans jamais recharger d'office
+  function announceUpdate() {
+    const btn = document.getElementById('refresh-app-btn');
+    if (btn.disabled) return; // mise à jour déjà demandée
+    btn.classList.add('update-ready');
+    showToast('Nouvelle version prête : appuie sur 🔄');
+  }
+
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
     navigator.serviceWorker
       .register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => {
+        if (reg.waiting && reg.active) announceUpdate();
+        reg.addEventListener('updatefound', () => {
+          const worker = reg.installing;
+          const replacing = !!reg.active;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && replacing) announceUpdate();
+          });
+        });
         reg.update().catch(() => {});
       })
       .catch(() => {});
   }
 
-  // Attend la fin d'installation d'une nouvelle version : true si elle est active
-  function waitForActivation(worker, timeoutMs) {
+  // Attend le téléchargement complet d'une nouvelle version, puis la met en service : true si c'est fait
+  function activateVersion(worker, timeoutMs) {
     return new Promise((resolve) => {
       const timer = setTimeout(() => resolve(false), timeoutMs);
       const check = () => {
+        if (worker.state === 'installed') worker.postMessage('ACTIVATE');
         if (worker.state !== 'activated' && worker.state !== 'redundant') return;
         clearTimeout(timer);
         resolve(worker.state === 'activated');
@@ -141,12 +171,13 @@ window.SUAP = window.SUAP || {};
     const btn = document.getElementById('refresh-app-btn');
     if (btn) btn.disabled = true;
     showToast('🔄 Téléchargement de la mise à jour...');
+    window.SUAP.CapturesModule.pauseDownload();
     let ok = false;
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
       await reg.update();
       const incoming = reg.installing || reg.waiting;
-      if (incoming) ok = await waitForActivation(incoming, 30000);
+      if (incoming) ok = await activateVersion(incoming, 30000);
       else if (reg.active) ok = await askServiceWorker(reg.active, 'REFRESH_ASSETS', 30000);
     } catch (_) {}
     if (ok) {
@@ -156,6 +187,7 @@ window.SUAP = window.SUAP || {};
     if (btn) btn.disabled = false;
     showToast('Mise à jour impossible : réseau instable, version actuelle conservée');
     updateOnlineStatus();
+    window.SUAP.CapturesModule.downloadMissingPages(updatePagesStatus).catch(() => {});
   }
 
   function init() {
@@ -165,6 +197,10 @@ window.SUAP = window.SUAP || {};
       savedTheme = localStorage.getItem(THEME_KEY) || 'day';
     } catch (_) {}
     applyTheme(savedTheme);
+
+    try {
+      setGloves(localStorage.getItem(GLOVES_KEY) === '1');
+    } catch (_) {}
 
     const refreshBtn = document.getElementById('refresh-app-btn');
     if (refreshBtn) {
@@ -216,6 +252,9 @@ window.SUAP = window.SUAP || {};
     }
 
     window.SUAP.InstallModule.init();
+    // Demande au téléphone de ne pas effacer l'appli et l'inventaire quand il manque de place
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
     registerServiceWorker();
     renderActiveTab();
   }
@@ -223,6 +262,8 @@ window.SUAP = window.SUAP || {};
   window.SUAP.App = {
     switchTab,
     showToast,
+    glovesOn,
+    setGloves,
   };
 
   if (document.readyState === 'loading') {

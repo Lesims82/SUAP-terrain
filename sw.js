@@ -1,4 +1,4 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v30';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v31';
 // Pages officielles en images : cache à part, rempli par js/modules/captures.js,
 // pour qu'elles ne bloquent jamais l'installation du cœur de l'application.
 const PAGES_CACHE = 'suap-terrain-pages-2026-07-v1';
@@ -24,6 +24,7 @@ const ASSETS = [
   './js/modules/search-engine.js',
   './js/modules/official-search.js',
   './js/modules/captures.js',
+  './js/modules/favoris.js',
   './js/modules/fiches.js',
   './js/modules/bilans-sdis82.js',
   './js/modules/outils.js',
@@ -32,6 +33,13 @@ const ASSETS = [
   './js/modules/install.js',
   './js/app.js',
 ];
+
+const CORE_PATHS = new Set(ASSETS.map((url) => new URL(url, self.location).pathname));
+
+function isCoreAsset(url) {
+  const { origin, pathname } = new URL(url);
+  return origin === self.location.origin && CORE_PATHS.has(pathname);
+}
 
 // addAll est « tout ou rien » : si un seul fichier échoue, la copie existante reste intacte
 function downloadAllAssets() {
@@ -47,12 +55,32 @@ function isOfflineReady() {
     .then((found) => found.every(Boolean));
 }
 
+// Jusqu'à la v30, la page ne savait pas demander le remplacement : on le fait pour elle
+function replacesLegacyVersion() {
+  return caches.keys().then((keys) =>
+    keys.some((key) => {
+      const match = key.match(/^suap-terrain-dgscgc-2026-v(\d+)$/);
+      return match && Number(match[1]) < 31;
+    })
+  );
+}
+
+// Ensuite, une nouvelle version attend le bouton 🔄 ou la fermeture de l'appli :
+// elle ne remplace jamais l'ancienne en pleine utilisation.
 self.addEventListener('install', (event) => {
-  event.waitUntil(downloadAllAssets().then(() => self.skipWaiting()));
+  event.waitUntil(
+    downloadAllAssets()
+      .then(replacesLegacyVersion)
+      .then((legacy) => (legacy ? self.skipWaiting() : undefined))
+  );
 });
 
 // Questions posées par la page : copie hors-ligne complète ? / retélécharger la copie
 self.addEventListener('message', (event) => {
+  if (event.data === 'ACTIVATE') {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
   const port = event.ports && event.ports[0];
   if (!port) return;
   let work = null;
@@ -73,7 +101,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-First with 2s anti-slow-network timeout + instant offline cache fallback
+// Reste du site (page de présentation) : réseau, avec délai maximal
 function fetchWithTimeout(request, timeoutMs) {
   return new Promise((resolve, reject) => {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -108,15 +136,21 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+  // Cœur de l'application : toujours la copie enregistrée, complète et d'une seule version.
+  // Une nouvelle version passe uniquement par l'installation d'un nouveau sw.js, en tout ou rien :
+  // une coupure en plein chargement ne peut donc pas mélanger deux versions.
+  if (isCoreAsset(event.request.url)) {
+    event.respondWith(
+      caches
+        .open(CACHE_NAME)
+        .then((cache) => cache.match(event.request, { ignoreSearch: true }))
+        .then((saved) => saved || fetch(event.request))
+    );
+    return;
+  }
   event.respondWith(
-    fetchWithTimeout(event.request, NETWORK_TIMEOUT_MS)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return response;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+    fetchWithTimeout(event.request, NETWORK_TIMEOUT_MS).catch(() =>
+      caches.match(event.request).then((saved) => saved || Response.error())
+    )
   );
 });

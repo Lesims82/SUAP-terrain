@@ -265,8 +265,11 @@ window.SUAP = window.SUAP || {};
       });
     }
 
+    state.refreshList = renderContent;
+
     function renderContent() {
       const SE = window.SUAP.SearchEngine;
+      const favorites = window.SUAP.Favoris.list();
       const quickItems = window.SUAP.PROTOCOLS.filter((p) => p.quickAccess);
       const filtered = SE.filterProtocols(state.query, state.category);
       const q = state.query.trim();
@@ -276,6 +279,23 @@ window.SUAP = window.SUAP || {};
         ${
           !q
             ? `
+          <section>
+            <div class="section-label"><span>★ Mes favoris</span></div>
+            ${
+              favorites.length
+                ? `<div class="quick-grid">${favorites
+                    .map(
+                      (p) => `
+                <button class="quick-btn ${p.urgency}" data-open-protocol="${p.id}">
+                  <span class="quick-code">★ Fiche ${p.number}</span>
+                  <span class="quick-title">${escapeHtml(p.shortTitle.replace(/^\d+\s*·\s*/, ''))}</span>
+                </button>`
+                    )
+                    .join('')}</div>`
+                : '<p class="ecg-note">Ouvre une fiche et appuie sur « ☆ Ajouter aux favoris » pour la retrouver ici.</p>'
+            }
+          </section>
+
           <section>
             <div class="section-label">
               <span>Accès rapide terrain (2 clics)</span>
@@ -306,6 +326,10 @@ window.SUAP = window.SUAP || {};
                 <div class="quick-title">Référentiel PSE complet (juillet 2026)</div>
               </div>
               <span style="font-weight:800; font-size:0.9rem; color:var(--green);">Ouvrir →</span>
+            </button>
+            <button class="option-btn ${window.SUAP.App.glovesOn() ? 'selected' : ''}" id="gloves-toggle" aria-pressed="${window.SUAP.App.glovesOn()}" style="width:100%; margin-top:8px;">
+              <span>🧤 Mode gants : gros boutons</span>
+              <strong>${window.SUAP.App.glovesOn() ? 'Activé' : 'Désactivé'}</strong>
             </button>
           </section>
         `
@@ -391,6 +415,14 @@ window.SUAP = window.SUAP || {};
       contentEl.querySelectorAll('[data-open-official]').forEach((btn) => {
         btn.addEventListener('click', () => executeSuggestion(official[Number(btn.getAttribute('data-open-official'))]));
       });
+
+      const glovesBtn = contentEl.querySelector('#gloves-toggle');
+      if (glovesBtn) {
+        glovesBtn.addEventListener('click', () => {
+          window.SUAP.App.setGloves(!window.SUAP.App.glovesOn());
+          renderContent();
+        });
+      }
 
       const fullBtn = contentEl.querySelector('#open-full-reference');
       if (fullBtn) fullBtn.addEventListener('click', () => window.SUAP.CapturesModule.openAll());
@@ -559,6 +591,31 @@ window.SUAP = window.SUAP || {};
     }
   });
 
+  function sourcesHtml(p) {
+    const review = window.SUAP.REVIEWS[p.id];
+    const sources = window.SUAP.CapturesModule.sourcesFor(p.id);
+    return `
+      <section class="card sources-card">
+        <h3 class="step-title">Sources et validation</h3>
+        <p class="sources-status ${review ? 'ok' : ''}">${
+          review
+            ? `✅ Relue par ${escapeHtml(review.by)} le ${escapeHtml(review.date)}`
+            : '⚠️ Pas encore relue par un formateur ou un infirmier'
+        }</p>
+        <p class="ecg-note">Comparée au référentiel PSE de juillet 2026 le ${window.SUAP.LAST_COMPARISON}, avec l’aide d’une IA. La date de chaque source est celle de sa fiche officielle.</p>
+        <details>
+          <summary>${sources.length} fiche${sources.length > 1 ? 's' : ''} officielle${sources.length > 1 ? 's' : ''}</summary>
+          <div class="ecg-rows">
+            ${sources
+              .map(
+                (f) => `<button type="button" class="ecg-row" data-source-page="${f.from}"><span><strong>${escapeHtml(f.title)}</strong>${window.SUAP.CapturesModule.TYPE_SUFFIX[f.code.slice(2, 4)] || ''}<br/>${f.code} · ${f.date} · p. ${f.from}${f.text.length > 1 ? `-${f.from + f.text.length - 1}` : ''}</span></button>`
+              )
+              .join('')}
+          </div>
+        </details>
+      </section>`;
+  }
+
   function renderModal(p, focusSubCardIdx) {
     const modalRoot = document.getElementById('modal-root');
     if (!modalRoot) return;
@@ -609,6 +666,7 @@ window.SUAP = window.SUAP || {};
                     </button>`
                   : ''
               }
+              <button class="btn btn-secondary" id="favorite-btn" style="min-height:38px; padding:6px 12px; font-size:0.8rem;" aria-pressed="false"></button>
               <button class="btn btn-secondary" id="reset-checks-btn" style="min-height:38px; padding:6px 12px; font-size:0.8rem; display:${hasChecked ? 'inline-flex' : 'none'};">
                 ↺ Réinitialiser coches
               </button>
@@ -737,6 +795,8 @@ window.SUAP = window.SUAP || {};
                   </div>`
                 : ''
             }
+
+            ${sourcesHtml(p)}
           </div>
         </div>
       </div>
@@ -770,6 +830,27 @@ window.SUAP = window.SUAP || {};
     });
 
     window.SUAP.CapturesModule.bind(modalRoot);
+
+    const favBtn = modalRoot.querySelector('#favorite-btn');
+    const showFavorite = () => {
+      const on = window.SUAP.Favoris.has(p.id);
+      favBtn.textContent = on ? '★ Favori' : '☆ Ajouter aux favoris';
+      favBtn.setAttribute('aria-pressed', String(on));
+    };
+    showFavorite();
+    favBtn.addEventListener('click', () => {
+      if (!window.SUAP.Favoris.toggle(p.id)) window.SUAP.App.showToast('Favori non enregistré : mémoire du téléphone indisponible');
+      showFavorite();
+      if (state.refreshList) state.refreshList();
+    });
+
+    modalRoot.querySelectorAll('[data-source-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const from = Number(btn.getAttribute('data-source-page'));
+        const fiche = window.SUAP.OFFICIAL_FICHES.find((f) => f.from === from);
+        window.SUAP.CapturesModule.open(fiche.text.map((_, i) => from + i), 0);
+      });
+    });
 
     const shortcutBtn = modalRoot.querySelector('#tool-shortcut-btn');
     if (shortcutBtn) {

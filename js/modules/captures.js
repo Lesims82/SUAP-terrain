@@ -57,6 +57,13 @@ window.SUAP = window.SUAP || {};
     });
   }
 
+  // Fiches officielles sur lesquelles s'appuie une fiche réflexe, d'après les pages liées
+  function sourcesFor(protocolId) {
+    const entry = window.SUAP.CAPTURES.byProtocol[protocolId] || {};
+    const linked = new Set([...Object.values(entry.steps || []), ...Object.values(entry.subs || [])].flat());
+    return window.SUAP.OFFICIAL_FICHES.filter((f) => f.code && f.text.some((_, i) => linked.has(f.from + i)));
+  }
+
   // Document entier, ouvert au sommaire
   function openAll() {
     const all = Object.keys(window.SUAP.CAPTURES.titles).map(Number);
@@ -245,8 +252,12 @@ window.SUAP = window.SUAP || {};
 
   // Enregistre les pages une par une, à part du cœur de l'application : une coupure
   // ne bloque rien, et les pages manquantes sont reprises à l'ouverture suivante.
+  let download = null; // téléchargement en cours
+
   async function downloadMissingPages(onProgress) {
     if (!('caches' in window)) return;
+    const current = new AbortController();
+    download = current;
     const cache = await caches.open(PAGES_CACHE);
     const urls = Object.keys(window.SUAP.CAPTURES.titles).map((p) => new URL(pageUrl(p), document.baseURI).href);
     const savedUrls = new Set((await cache.keys()).map((r) => r.url));
@@ -257,10 +268,10 @@ window.SUAP = window.SUAP || {};
 
     let failed = false;
     async function worker() {
-      while (missing.length && !failed) {
+      while (missing.length && !failed && !current.signal.aborted) {
         const url = missing.shift();
         try {
-          const res = await fetch(url);
+          const res = await fetch(url, { signal: current.signal });
           if (!res.ok) throw new Error(String(res.status));
           await cache.put(url, res);
           done += 1;
@@ -273,5 +284,11 @@ window.SUAP = window.SUAP || {};
     await Promise.all(Array.from({ length: PARALLEL_DOWNLOADS }, worker));
   }
 
-  window.SUAP.CapturesModule = { buttonHtml, bind, open, openAll, downloadMissingPages };
+  // Tant que des pages se téléchargent, le navigateur ne peut pas mettre en service
+  // une nouvelle version de l'appli : on s'arrête, la suite reprendra après.
+  function pauseDownload() {
+    if (download) download.abort();
+  }
+
+  window.SUAP.CapturesModule = { buttonHtml, bind, open, openAll, sourcesFor, TYPE_SUFFIX, downloadMissingPages, pauseDownload };
 })();

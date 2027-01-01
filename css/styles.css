@@ -2343,3 +2343,76 @@ html:not(.day-mode) .capture-img {
     white-space: normal;
   }
 }
+
+/* Nouvelle version prête */
+.icon-btn.update-ready {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-border);
+}
+
+/* Sources et validation d'une fiche */
+.sources-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sources-status {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.sources-status.ok {
+  color: var(--green);
+}
+
+.sources-card summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sources-card summary::before {
+  content: '▸';
+  margin-right: 8px;
+}
+
+.sources-card details[open] summary::before {
+  content: '▾';
+}
+
+/* Mode gants : cibles d'au moins 56 px (certaines tailles sont posées en ligne, d'où !important) */
+.gloves :is(.app-main, .modal-sheet, .capture-viewer) :is(button:not(.ecg-spot, .step-text button, li button), summary, select, input:not([type='checkbox']), [role='checkbox']) {
+  min-height: 56px !important;
+}
+
+.gloves :is(.app-main, .modal-sheet, .capture-viewer) :is(.icon-btn, .close-btn, .chip) {
+  min-width: 56px !important;
+}
+
+/* Liens vers une fiche au milieu d'une phrase : agrandis sans casser les lignes */
+.gloves .modal-sheet :is(.step-text button, li button) {
+  min-height: 44px;
+}
+
+.gloves .chip,
+.gloves .ecg-tab {
+  font-size: 0.9rem;
+}
+
+.gloves :is(.quick-grid, .chips-row, .flow-grid, .ecg-rows, .wallace-grid) {
+  gap: 12px;
+}
+
+.gloves .nav-btn {
+  min-height: 66px;
+}
+
+.gloves .app-shell {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}

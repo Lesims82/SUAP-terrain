@@ -23,6 +23,8 @@ Application terrain mobile-first **100 % hors-ligne** (PWA zéro-dépendance) co
 
    - **Pages officielles** : bouton 📖 sous chaque étape ou cas, ouvrant les pages correspondantes des Références techniques nationales PSE (juillet 2026). Images dans `assets/referentiel/`, liens dans `js/data/captures.js`. La barre de recherche interroge aussi le texte de ces fiches officielles (`js/data/referentiel-pages.js`).
 
+   - **Favoris**, **mode gants** (boutons d'au moins 56 px) et encadré **Sources et validation** sous chaque fiche. Relecture humaine à renseigner dans `REVIEWS` (`js/data/referentiel.js`).
+
 2. **Outils terrain & Métronome RCP**
    - Métronome sonore + visuel + vibreur (100/110/120 BPM), chrono total, alerte 2 minutes (relais/DAE) et journal horodaté (chocs, Naloxone, relais).
    - Score rapide **EVDA** + **Glasgow**.
