@@ -846,7 +846,7 @@ window.SUAP.PROTOCOLS = [
       {
         title: '3. Évaluation de la surface & Points de vigilance',
         details: [
-          'Adulte : Règle de Wallace (calculateur interactif disponible dans l’onglet Outils).',
+          'Adulte : Règle de Wallace. Enfant et nourrisson : compter en paumes (calculateur dans l’onglet Outils, avec un choix Adulte ou Enfant).',
           'Enfant et petites surfaces : surface de la main de la victime (paume + doigts) = 1 % quel que soit l’âge.',
           'Points de vigilance à transmettre : caractéristiques et circonstances de la brûlure, présence de traces noires (narines, bouche, langue), raucité de la voix.',
         ],

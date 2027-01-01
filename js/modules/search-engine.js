@@ -191,7 +191,7 @@ window.SUAP = window.SUAP || {};
       id: 'wallace',
       title: 'Règle de Wallace — Surface Brûlée (%)',
       subtitle: 'Calcul interactif adulte + paumes 1 % (enfant / petites surfaces)',
-      keywords: ['wallace', 'brulure', 'surface', 'pourcentage', 'scb', 'paume', 'main', 'thermique'],
+      keywords: ['wallace', 'brulure', 'surface', 'pourcentage', 'scb', 'enfant', 'nourrisson', 'paume', 'main', 'thermique'],
     },
   ];
 

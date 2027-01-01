@@ -28,7 +28,7 @@ Application terrain mobile-first **100 % hors-ligne** (PWA zéro-dépendance) co
    - Score rapide **EVDA** + **Glasgow**.
    - Calculateur d'**autonomie bouteille O₂** + débits par dispositif.
    - **Accouchement** : signes d'imminence et éléments à recueillir.
-   - **Règle de Wallace** interactive (adulte + paumes 1 % ; pourcentages par zone absents du référentiel PSE).
+   - **Règle de Wallace** interactive (adulte par zones, enfant et nourrisson en paumes 1 % ; pourcentages par zone absents du référentiel PSE).
    - **Normes de constantes & ventilation par âge**.
 
 3. **Mon Centre — Inventaire VSAV**

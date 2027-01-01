@@ -51,6 +51,7 @@ window.SUAP = window.SUAP || {};
     o2Pressure: 150,
     o2Flow: 15,
     // Wallace
+    wallaceChild: false,
     wallaceSelected: {},
     wallaceExtraPalms: 0,
   };
@@ -710,7 +711,11 @@ window.SUAP = window.SUAP || {};
   // -------------------------------------------------------------------------
   // 5. RÈGLE DE WALLACE — BRÛLURES (LOGI/10)
   // -------------------------------------------------------------------------
+  // Enfant et nourrisson : pas de zones, le référentiel ne donne que la paume = 1 % (p. 202)
+  // et le seuil de refroidissement de 10 % (p. 203).
   function renderWallace(body, rootContainer) {
+    const child = state.wallaceChild;
+    const limit = child ? 10 : 20;
     const zones = [
       { id: 'tete', label: 'Tête & Cou', pct: 9 },
       { id: 'tronc-ant', label: 'Tronc Antérieur', pct: 18 },
@@ -722,31 +727,50 @@ window.SUAP = window.SUAP || {};
       { id: 'perinee', label: 'Organes génitaux / Périnée', pct: 1 },
     ];
 
-    const zonesSum = zones.reduce((acc, z) => acc + (state.wallaceSelected[z.id] ? z.pct : 0), 0);
+    const zonesSum = child ? 0 : zones.reduce((acc, z) => acc + (state.wallaceSelected[z.id] ? z.pct : 0), 0);
     const total = Math.min(100, zonesSum + state.wallaceExtraPalms);
-    const tone = total >= 20 ? 'danger' : total >= 10 ? 'warning' : 'success';
+    const tone = total >= limit ? 'danger' : 'success';
     const verdict =
-      total >= 20
-        ? 'Surface trop étendue pour refroidir, à tout âge'
-        : total >= 10
-        ? 'Refroidissement : possible chez l’adulte, pas chez l’enfant ou le nourrisson'
-        : 'Surface compatible avec le refroidissement, à tout âge';
+      total >= limit
+        ? `${limit} % ou plus : surface trop étendue pour refroidir`
+        : `Moins de ${limit} % : surface compatible avec le refroidissement`;
+
+    const palmCounter = `
+        <div class="subcard">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-weight:800; font-size:0.86rem;">${child ? 'Paume + doigts de l’enfant = 1 %' : 'Petites surfaces (paume + doigts de la victime = 1 %)'}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">${child ? 'Sa main à lui, pas la tienne. Compte combien de fois elle couvre la brûlure.' : 'À ajouter aux zones'}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button id="palm-minus" class="icon-btn" aria-label="Retirer une paume">−</button>
+              <strong style="min-width:34px; text-align:center;">${child ? '' : '+'}${state.wallaceExtraPalms}%</strong>
+              <button id="palm-plus" class="icon-btn" aria-label="Ajouter une paume">+</button>
+            </div>
+          </div>
+        </div>`;
 
     body.innerHTML = `
       <div class="card" style="display:flex; flex-direction:column; gap:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h2 class="protocol-title">Règle de Wallace (Adulte)</h2>
+          <h2 class="protocol-title">${child ? 'Surface brûlée : enfant' : 'Règle de Wallace : adulte'}</h2>
           <button id="wallace-reset" class="icon-btn">↺ Zéro</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" role="group" aria-label="Âge de la victime">
+          <button class="option-btn ${child ? '' : 'selected'}" data-wallace-child="0" aria-pressed="${!child}" style="justify-content:center;">Adulte</button>
+          <button class="option-btn ${child ? 'selected' : ''}" data-wallace-child="1" aria-pressed="${child}" style="justify-content:center;">Enfant / Nourrisson</button>
         </div>
 
         <div class="score-banner ${tone}">
           <div style="font-size:0.84rem; font-weight:700;">${verdict}</div>
           <div class="score-big">${total}%</div>
         </div>
-        <p style="margin:0; font-size:0.8rem;">Refroidir seulement si, en plus : victime consciente, pas de détresse circulatoire, brûlure de moins de 30 minutes.</p>
-        <p style="margin:0; font-size:0.8rem;"><strong>Grave quelle que soit la surface :</strong> cloques plus grandes que la moitié de la paume, aspect blanchâtre ou noirâtre, circulaire, visage, cou, mains, articulations, orifices naturels, rougeur étendue chez l’enfant, origine chimique, électrique ou radiologique.</p>
+        ${child ? palmCounter : ''}
+        <p style="margin:0; font-size:0.8rem;">Brûlure thermique : refroidir seulement si, en plus, victime consciente, pas de détresse circulatoire et brûlure de moins de 30 minutes.${child ? ' Chez le jeune enfant, surveiller tout signe de refroidissement excessif du corps.' : ''}</p>
+        <p style="margin:0; font-size:0.8rem;"><strong>Grave quelle que soit la surface :</strong> cloques plus grandes que la moitié de la paume, aspect blanchâtre ou noirâtre, circulaire, visage, cou, mains, articulations, orifices naturels, ${child ? 'rougeur étendue, ' : ''}origine chimique, électrique ou radiologique.</p>
 
-        <div class="wallace-grid">
+        ${child ? '' : `<div class="wallace-grid">
           ${zones
             .map(
               (z) => `
@@ -757,25 +781,20 @@ window.SUAP = window.SUAP || {};
           `
             )
             .join('')}
-        </div>
+        </div>`}
 
-        <div class="subcard">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div>
-              <div style="font-weight:800; font-size:0.86rem;">Petites surfaces (Paume + doigts victime = 1%)</div>
-              <div style="font-size:0.76rem; color:var(--text-muted);">Quel que soit l’âge : à privilégier chez l’enfant</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button id="palm-minus" class="icon-btn">−</button>
-              <strong style="min-width:34px; text-align:center;">+${state.wallaceExtraPalms}%</strong>
-              <button id="palm-plus" class="icon-btn">+</button>
-            </div>
-          </div>
-        </div>
-        <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">Le référentiel PSE 2026 cite la règle de Wallace pour l’adulte (p. 202) sans donner les pourcentages par zone : ceux affichés ici viennent de la règle de Wallace usuelle.</p>
+        ${child ? '' : palmCounter}
+        <p style="margin:0; font-size:0.78rem; color:var(--text-muted);">${child ? 'Référentiel PSE juillet 2026, p. 201 à 203. Pas de zones ici : il n’en donne pas pour l’enfant, et celles de l’adulte sont faussées à cet âge.' : 'Le référentiel PSE 2026 cite la règle de Wallace pour l’adulte (p. 202) sans donner les pourcentages par zone : ceux affichés ici viennent de la règle de Wallace usuelle.'}</p>
       </div>
     `;
 
+    body.querySelectorAll('[data-wallace-child]').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.wallaceChild = b.getAttribute('data-wallace-child') === '1';
+        state.wallaceSelected = {};
+        render(rootContainer);
+      })
+    );
     body.querySelectorAll('[data-wallace]').forEach((b) =>
       b.addEventListener('click', () => {
         const id = b.getAttribute('data-wallace');
@@ -784,7 +803,7 @@ window.SUAP = window.SUAP || {};
       })
     );
     body.querySelector('#palm-plus').addEventListener('click', () => {
-      state.wallaceExtraPalms = Math.min(20, state.wallaceExtraPalms + 1);
+      state.wallaceExtraPalms = Math.min(100, state.wallaceExtraPalms + 1);
       render(rootContainer);
     });
     body.querySelector('#palm-minus').addEventListener('click', () => {
