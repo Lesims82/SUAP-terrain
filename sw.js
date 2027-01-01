@@ -1,4 +1,7 @@
-const CACHE_NAME = 'suap-terrain-dgscgc-2026-v21';
+const CACHE_NAME = 'suap-terrain-dgscgc-2026-v22';
+// Pages officielles en images : cache à part, rempli par js/modules/captures.js,
+// pour qu'elles ne bloquent jamais l'installation du cœur de l'application.
+const PAGES_CACHE = 'suap-terrain-pages-2026-07-v1';
 const NETWORK_TIMEOUT_MS = 2000;
 
 const ASSETS = [
@@ -14,8 +17,10 @@ const ASSETS = [
   './assets/sac-o2-badge.svg',
   './js/data/constantes.js',
   './js/data/referentiel.js',
+  './js/data/captures.js',
   './js/data/inventaire-vsav.js',
   './js/modules/search-engine.js',
+  './js/modules/captures.js',
   './js/modules/fiches.js',
   './js/modules/bilans-sdis82.js',
   './js/modules/outils.js',
@@ -57,7 +62,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== PAGES_CACHE).map((k) => caches.delete(k)))
       )
       .then(() => self.clients.claim())
   );
@@ -89,6 +94,15 @@ function fetchWithTimeout(request, timeoutMs) {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('/assets/referentiel/')) {
+    event.respondWith(
+      caches
+        .open(PAGES_CACHE)
+        .then((cache) => cache.match(event.request))
+        .then((saved) => saved || fetch(event.request))
+    );
+    return;
+  }
   event.respondWith(
     fetchWithTimeout(event.request, NETWORK_TIMEOUT_MS)
       .then((response) => {

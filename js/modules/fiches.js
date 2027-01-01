@@ -630,6 +630,7 @@ window.SUAP = window.SUAP || {};
                     })
                     .join('')}
                 </div>
+                ${window.SUAP.CapturesModule.buttonHtml(p.id, 'steps', sIdx)}
               </section>
             `
               )
@@ -651,6 +652,7 @@ window.SUAP = window.SUAP || {};
                           <ul>
                             ${sc.bullets.map((b) => `<li>${linkifyText(b)}</li>`).join('')}
                           </ul>
+                          ${window.SUAP.CapturesModule.buttonHtml(p.id, 'subs', idx)}
                         </div>
                       `
                         )
@@ -712,6 +714,8 @@ window.SUAP = window.SUAP || {};
         if (bodyEl) bodyEl.scrollTop = 0;
       });
     });
+
+    window.SUAP.CapturesModule.bind(modalRoot);
 
     const shortcutBtn = modalRoot.querySelector('#tool-shortcut-btn');
     if (shortcutBtn) {

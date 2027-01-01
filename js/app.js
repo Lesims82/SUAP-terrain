@@ -69,6 +69,11 @@ window.SUAP = window.SUAP || {};
     }
   }
 
+  function updatePagesStatus(done, total) {
+    const el = document.getElementById('pages-status');
+    if (el) el.textContent = `📖 Pages officielles consultables hors ligne : ${done} / ${total}`;
+  }
+
   function switchTab(tabId, subTarget) {
     activeTab = tabId;
     document.querySelectorAll('.nav-btn').forEach((b) => {
@@ -198,7 +203,10 @@ window.SUAP = window.SUAP || {};
     if ('serviceWorker' in navigator) {
       // Nouvelle copie installée : le voyant passe au vert sans recharger la page
       navigator.serviceWorker.addEventListener('controllerchange', updateOnlineStatus);
-      navigator.serviceWorker.ready.then(updateOnlineStatus);
+      navigator.serviceWorker.ready.then(() => {
+        updateOnlineStatus();
+        window.SUAP.CapturesModule.downloadMissingPages(updatePagesStatus).catch(() => {});
+      });
     }
 
     // PWA install button

@@ -2020,3 +2020,116 @@ html:not(.day-mode) .s82-red-letter {
     color: #64748b;
   }
 }
+
+/* Pages officielles du référentiel (visionneuse) */
+.capture-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-bg);
+  border: 1.5px solid var(--blue-border);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.capture-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.capture-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.capture-title {
+  margin: 4px 0 0;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.capture-tabs {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  overflow-x: auto;
+}
+
+.capture-tabs .chip {
+  flex-shrink: 0;
+}
+
+.capture-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+}
+
+.capture-img {
+  display: block;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.capture-img.zoomed {
+  width: 220%;
+  max-width: 1400px;
+}
+
+.capture-img[hidden],
+.capture-error[hidden] {
+  display: none;
+}
+
+/* Mode nuit : page seulement assombrie. Un négatif fausserait les couleurs de tri NOVI. */
+html:not(.day-mode) .capture-img {
+  filter: brightness(0.72);
+}
+
+.capture-error {
+  padding: 40px 20px;
+  font-weight: 700;
+}
+
+.capture-foot {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.capture-foot .btn {
+  padding: 8px 4px;
+  font-size: 0.8rem;
+}
+
+.capture-foot .btn:disabled {
+  opacity: 0.4;
+}
+
+@media print {
+  #capture-root {
+    display: none !important;
+  }
+}

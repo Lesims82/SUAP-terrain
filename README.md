@@ -21,6 +21,8 @@ Application terrain mobile-first **100 % hors-ligne** (PWA zéro-dépendance) co
    - `LOGI/13` : Atteintes circonstancielles (13 variations indexées par regard : accouchement + cordon, noyade, plongée, opiacés/Naloxone, hypothermie, gelures, chaleur, explosion, compression > 4h, suspension, pendaison, avalanche, foudre, électrique).
    - `LOGI/14` : Surveiller (5 min / 10 min), transporter, désinfection & defusing.
 
+   - **Pages officielles** : bouton 📖 sous chaque étape ou cas, ouvrant les pages correspondantes des Références techniques nationales PSE (juillet 2026). Images dans `assets/referentiel/`, liens dans `js/data/captures.js`.
+
 2. **Outils terrain & Métronome RCP**
    - Métronome sonore + visuel + vibreur (100/110/120 BPM), chrono total, alerte 2 minutes (relais/DAE) et journal horodaté (chocs, Naloxone, relais).
    - Score rapide **EVDA** + **Glasgow** (Adulte & Pédiatrique).
