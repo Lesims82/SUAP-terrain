@@ -7,6 +7,8 @@ window.SUAP = window.SUAP || {};
   const PAGES_CACHE = 'suap-terrain-pages-2026-07-v1'; // même nom dans sw.js
   const PARALLEL_DOWNLOADS = 4;
 
+  const TYPE_SUFFIX = { PR: ' (conduite à tenir)', FT: ' (technique)', AC: ' (connaissances)' };
+
   let pages = [];
   let index = 0;
   let zoomed = false;
@@ -53,6 +55,27 @@ window.SUAP = window.SUAP || {};
         open(pagesFor(protocolId, kind, Number(idx)));
       });
     });
+  }
+
+  // Document entier, ouvert au sommaire
+  function openAll() {
+    const all = Object.keys(window.SUAP.CAPTURES.titles).map(Number);
+    open(all, all.indexOf(3));
+  }
+
+  // Au-delà, une rangée de boutons par page devient inutilisable : liste par chapitre
+  const MAX_TABS = 40;
+
+  function fichePickerHtml() {
+    const fiches = window.SUAP.OFFICIAL_FICHES;
+    const option = (f) => `<option value="${f.from}">${f.from} · ${f.title}${TYPE_SUFFIX[f.code.slice(2, 4)] || ''}</option>`;
+    const chapters = window.SUAP.OFFICIAL_CHAPTERS.map((c, i, list) => {
+      const end = list[i + 1] ? list[i + 1].page : Infinity;
+      const inside = fiches.filter((f) => f.from > c.page && f.from < end);
+      return `<optgroup label="${i + 1}. ${c.title}"><option value="${c.page}">${c.page} · Début du chapitre</option>${inside.map(option).join('')}</optgroup>`;
+    });
+    const before = fiches.filter((f) => f.from < window.SUAP.OFFICIAL_CHAPTERS[0].page);
+    return `<select id="capture-picker" class="select" aria-label="Aller à une fiche"><option value="1">1 · Couverture</option>${before.map(option).join('')}${chapters.join('')}<option value="389">389 · Quatrième de couverture</option></select>`;
   }
 
   function open(list, startIndex) {
@@ -113,7 +136,7 @@ window.SUAP = window.SUAP || {};
           <button type="button" class="close-btn" id="capture-close" aria-label="Fermer la page officielle">✕</button>
         </div>
         <div class="capture-tabs" ${pages.length > 1 ? '' : 'style="display:none;"'}>
-          ${pages
+          ${pages.length > MAX_TABS ? fichePickerHtml() : pages
             .map((p, i) => `<button type="button" class="chip" data-capture-idx="${i}" aria-label="Page ${p}, ${pageTitle(p)}">${p}</button>`)
             .join('')}
         </div>
@@ -137,6 +160,8 @@ window.SUAP = window.SUAP || {};
     root.querySelectorAll('[data-capture-idx]').forEach((b) =>
       b.addEventListener('click', () => goTo(Number(b.getAttribute('data-capture-idx'))))
     );
+    const picker = root.querySelector('#capture-picker');
+    if (picker) picker.addEventListener('change', () => goTo(pages.indexOf(Number(picker.value))));
     const img = root.querySelector('#capture-img');
     img.addEventListener('click', (e) => toggleZoom(e));
     img.addEventListener('error', () => {
@@ -163,6 +188,14 @@ window.SUAP = window.SUAP || {};
       b.classList.toggle('active', i === index);
       if (i === index) b.scrollIntoView({ block: 'nearest', inline: 'center' });
     });
+    const picker = root.querySelector('#capture-picker');
+    if (picker) {
+      // Fiche qui contient la page affichée
+      picker.value = Array.from(picker.options)
+        .map((o) => Number(o.value))
+        .filter((from) => from <= page)
+        .pop();
+    }
     applyZoom();
     root.querySelector('#capture-scroll').scrollTo(0, 0);
   }
@@ -240,5 +273,5 @@ window.SUAP = window.SUAP || {};
     await Promise.all(Array.from({ length: PARALLEL_DOWNLOADS }, worker));
   }
 
-  window.SUAP.CapturesModule = { buttonHtml, bind, open, downloadMissingPages };
+  window.SUAP.CapturesModule = { buttonHtml, bind, open, openAll, downloadMissingPages };
 })();

@@ -300,6 +300,13 @@ window.SUAP = window.SUAP || {};
               </div>
               <span style="font-weight:800; font-size:0.9rem; color:var(--green);">Ouvrir →</span>
             </button>
+            <button class="quick-btn standard" id="open-full-reference" style="width:100%; margin-top:8px; flex-direction:row; align-items:center; justify-content:space-between; padding:10px 14px;">
+              <div>
+                <span class="quick-code">📖 TEXTE OFFICIEL</span>
+                <div class="quick-title">Référentiel PSE complet (juillet 2026)</div>
+              </div>
+              <span style="font-weight:800; font-size:0.9rem; color:var(--green);">Ouvrir →</span>
+            </button>
           </section>
         `
             : ''
@@ -384,6 +391,9 @@ window.SUAP = window.SUAP || {};
       contentEl.querySelectorAll('[data-open-official]').forEach((btn) => {
         btn.addEventListener('click', () => executeSuggestion(official[Number(btn.getAttribute('data-open-official'))]));
       });
+
+      const fullBtn = contentEl.querySelector('#open-full-reference');
+      if (fullBtn) fullBtn.addEventListener('click', () => window.SUAP.CapturesModule.openAll());
 
       const resetBtn = contentEl.querySelector('#reset-search-btn');
       if (resetBtn) {

@@ -8,6 +8,7 @@ window.SUAP = window.SUAP || {};
     FT: { label: 'Technique', bonus: 5 },
     AC: { label: 'Connaissances', bonus: 0 },
   };
+  const OTHER_TYPE = { label: 'Document', bonus: 0 }; // préface et sommaire, sans code de fiche
 
   const STOPWORDS = new Set(
     'a au aux avec chez d dans de des du en et face l la le les ou par pour sans sur un une quoi faire que'.split(' ')
@@ -203,11 +204,11 @@ window.SUAP = window.SUAP || {};
       if (!best) return;
       // Titre trouvé : ouvrir la fiche à son début
       const page = allInTitle ? 0 : best.page;
-      const type = TYPES[fiche.code.slice(2, 4)];
+      const type = TYPES[fiche.code.slice(2, 4)] || OTHER_TYPE;
       const last = fiche.from + pages.length - 1;
       results.push({
         type: 'official',
-        id: `official:${fiche.code}`,
+        id: `official:${fiche.from}`,
         score: best.score / groups.length + type.bonus,
         badge: type.label,
         badgeTone: 'info',
