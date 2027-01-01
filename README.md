@@ -48,6 +48,6 @@ Pour que ton téléphone installe l'application avec son icône et le mode hors-
 2. **Option GitHub Pages** : pousse ce dossier dans un dépôt GitHub et active *Settings → Pages*.
 3. Ouvre le lien obtenu sur ton téléphone :
    - **iPhone (Safari)** : bouton *Partager* → *Sur l'écran d'accueil* → *Ajouter* (s'ouvre ensuite en plein écran sans barre d'adresse).
-   - **Android (Chrome)** : bouton **Installer** en haut de l'appli (ou menu `⋮` → *Installer l'application*) pour lancer l'appli en plein écran sans bandeau d'adresse.
+   - **Android (Chrome)** : onglet **Installer** en bas de l'appli (ou menu `⋮` → *Installer l'application*) pour lancer l'appli en plein écran sans bandeau d'adresse.
 
 Une fois ouverte une première fois, toute l'application est mise en cache dans ton téléphone et fonctionne **en mode avion / zone blanche**.

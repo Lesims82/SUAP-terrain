@@ -36,9 +36,6 @@
               <span class="dot"></span>
               <span id="offline-text">Vérification…</span>
             </span>
-            <button id="install-btn" class="icon-btn" style="display: none" title="Installer l'application">
-              Installer
-            </button>
             <button id="refresh-app-btn" class="icon-btn" title="Vérifier et charger les mises à jour" aria-label="Mettre à jour l'application">
               🔄
             </button>
@@ -95,6 +92,13 @@
             </svg>
             <span>Mon Centre</span>
           </button>
+
+          <button class="nav-btn" data-tab="installer" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
+            </svg>
+            <span>Installer</span>
+          </button>
         </div>
       </nav>
     </div>
@@ -116,6 +120,7 @@
     <script defer src="./js/modules/outils.js"></script>
     <script defer src="./js/modules/ecg.js"></script>
     <script defer src="./js/modules/centre.js"></script>
+    <script defer src="./js/modules/install.js"></script>
     <script defer src="./js/app.js"></script>
   </body>
 </html>

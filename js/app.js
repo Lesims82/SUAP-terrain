@@ -3,7 +3,6 @@ window.SUAP = window.SUAP || {};
 (function () {
   const THEME_KEY = 'suap_terrain_theme_v2';
   let activeTab = 'fiches';
-  let deferredInstallPrompt = null;
   let toastTimer = null;
 
   function showToast(msg) {
@@ -100,6 +99,7 @@ window.SUAP = window.SUAP || {};
     else if (activeTab === 'outils') window.SUAP.OutilsModule.render(main);
     else if (activeTab === 'ecg') window.SUAP.EcgModule.render(main);
     else if (activeTab === 'centre') window.SUAP.CentreModule.render(main);
+    else if (activeTab === 'installer') window.SUAP.InstallModule.render(main);
   }
 
   function registerServiceWorker() {
@@ -183,7 +183,10 @@ window.SUAP = window.SUAP || {};
     // Bottom navigation
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        switchTab(btn.getAttribute('data-tab'));
+        const tab = btn.getAttribute('data-tab');
+        switchTab(tab);
+        // Un seul appui : la fenêtre d'installation s'ouvre tout de suite si le navigateur le permet
+        if (tab === 'installer') window.SUAP.InstallModule.launchPrompt();
       });
     });
 
@@ -212,23 +215,7 @@ window.SUAP = window.SUAP || {};
       });
     }
 
-    // PWA install button
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const installBtn = document.getElementById('install-btn');
-      if (installBtn) {
-        installBtn.style.display = 'inline-flex';
-        installBtn.onclick = async () => {
-          if (!deferredInstallPrompt) return;
-          deferredInstallPrompt.prompt();
-          await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-          installBtn.style.display = 'none';
-        };
-      }
-    });
-
+    window.SUAP.InstallModule.init();
     registerServiceWorker();
     renderActiveTab();
   }
