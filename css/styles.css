@@ -1819,7 +1819,7 @@ html:not(.day-mode) .s82-red-letter {
 }
 
 /* =========================================================================
-   PRINT / PDF EXPORT SHEET (A4 format officiel SDIS 82)
+   PRINT / PDF EXPORT SHEET (A4)
    ========================================================================= */
 .print-sheet {
   display: none;

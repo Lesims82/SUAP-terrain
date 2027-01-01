@@ -293,14 +293,14 @@ window.SUAP = window.SUAP || {};
       <header class="ps-header">
         <div class="ps-header-left">
           <div>
-            <div class="ps-org">Service départemental d’incendie et de secours<br/>de Tarn-et-Garonne (SDIS 82)</div>
-            <div class="ps-org-sub">SSSM — Pharmacie · 4 rue Ernest Pécou · 82000 MONTAUBAN</div>
+            <div class="ps-org">${isFpt ? 'Inventaire FPT' : 'Inventaire VSAV'}</div>
+            <div class="ps-org-sub">Fait avec SUAP Terrain</div>
           </div>
         </div>
         <div class="ps-header-right">
           <div>
             <h1 class="ps-doc-title">${docTitle}</h1>
-            <p class="ps-doc-sub">${onlyIssues ? 'Extrait : Anomalies / Commandes uniquement' : 'Fiche officielle complète'}</p>
+            <p class="ps-doc-sub">${onlyIssues ? 'Extrait : Anomalies / Commandes uniquement' : 'Fiche complète'}</p>
           </div>
           ${isSacO2 || isFpt ? SAC_O2_BADGE_SVG : ''}
         </div>
@@ -432,7 +432,7 @@ window.SUAP = window.SUAP || {};
               <div class="section-label"><span>Contenu du PDF A4</span></div>
               <div class="option-grid">
                 <button type="button" class="option-btn selected" id="opt-print-full">
-                  <span>📄 Fiche officielle complète (${stats.total} lignes)</span>
+                  <span>📄 Fiche complète (${stats.total} lignes)</span>
                   <strong>A4</strong>
                 </button>
                 <button type="button" class="option-btn" id="opt-print-issues">
@@ -571,7 +571,7 @@ window.SUAP = window.SUAP || {};
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button id="vsav-print-pdf" class="btn btn-blue" style="min-height:42px; font-size:0.84rem; grid-column:1 / -1;">
-            🖨️ Exporter en PDF / Imprimer (Format officiel SDIS 82)
+            🖨️ Exporter en PDF / Imprimer
           </button>
           <button id="vsav-copy-report" class="btn btn-green" style="min-height:42px; font-size:0.84rem;">
             📋 ${isPharma ? 'Copier commande' : 'Copier rapport'}
