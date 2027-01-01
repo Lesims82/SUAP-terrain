@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SUAP Terrain : le référentiel PSE dans ta poche</title>
+<meta name="description" content="Aide-mémoire gratuit pour sapeurs-pompiers : 15 fiches réflexes, le référentiel PSE de juillet 2026 en entier, ECG, RCP. Fonctionne sans réseau." />
+<meta name="theme-color" content="#b91c1c" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:title" content="SUAP Terrain : le référentiel PSE dans ta poche" />
+<meta property="og:description" content="Aide-mémoire gratuit pour sapeurs-pompiers. Fonctionne sans réseau." />
+<meta property="og:url" content="https://lesims82.github.io/SUAP-terrain/presentation/" />
+<meta property="og:image" content="https://lesims82.github.io/SUAP-terrain/presentation/partage.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="../assets/favicon.png" />
+<style>
+  :root { --red: #b91c1c; --ink: #0f1a30; --muted: #4a5872; --line: #d5dce6; --soft: #eef2f7; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; color: var(--ink); background: #fff; font: 400 1.06rem/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  img { display: block; max-width: 100%; height: auto; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { letter-spacing: -0.03em; line-height: 1.06; font-weight: 800; text-wrap: balance; }
+  h1 { font-size: clamp(2.5rem, 10.5vw, 4.6rem); }
+  h2 { font-size: clamp(1.8rem, 6.5vw, 2.8rem); }
+  h3 { font-size: 1.12rem; line-height: 1.3; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+
+  .hero { background: var(--red); color: #fff; overflow: hidden; }
+  .hero .wrap { padding-top: 20px; display: grid; gap: 36px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .logo img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
+  .hero-text { display: grid; gap: 20px; padding-top: 36px; }
+  .hero-text p { font-size: 1.15rem; max-width: 32em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border-radius: 14px; border: 2px solid transparent; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .btn-white { background: #fff; color: var(--red); }
+  .btn-line { background: transparent; border-color: rgba(255,255,255,.7); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .phone { width: min(290px, 74vw); border-radius: 34px; border: 8px solid var(--ink); background: var(--ink); overflow: hidden; }
+  .phone img { border-radius: 25px; width: 100%; }
+  .hero .phone { margin: 0 auto -90px; }
+
+  section { padding: 72px 0; }
+  .shows { display: grid; gap: 72px; }
+  .show { display: grid; gap: 28px; justify-items: center; }
+  .show > div:first-child { display: grid; gap: 14px; max-width: 30em; }
+  .show p, .lead { color: var(--muted); }
+
+  .inside { background: var(--soft); }
+  .inside dl { margin: 32px 0 0; display: grid; }
+  .inside dl > div { display: grid; gap: 2px 32px; padding: 18px 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 800; font-size: 1.12rem; }
+  dd { margin: 0; color: var(--muted); }
+
+  .install .wrap { display: grid; gap: 36px; }
+  .install ol { margin: 20px 0 24px; padding-left: 1.3em; display: grid; gap: 10px; }
+  .install ol::marker, .install li::marker { font-weight: 800; color: var(--red); }
+  .qr { justify-self: center; text-align: center; color: var(--muted); font-size: .95rem; }
+  .qr img { width: 210px; margin: 0 auto 8px; border: 1px solid var(--line); border-radius: 18px; }
+
+  .limits { background: var(--ink); color: #fff; }
+  .limits ul { margin: 24px 0 0; padding-left: 1.2em; display: grid; gap: 12px; max-width: 44em; color: #d6deeb; }
+  .limits strong { color: #fff; }
+  footer { background: var(--ink); color: #a9b6ca; font-size: .9rem; padding: 0 0 calc(32px + env(safe-area-inset-bottom)); }
+
+  @media (min-width: 820px) {
+    .hero .wrap { grid-template-columns: 1.25fr 1fr; align-items: end; }
+    .logo { grid-column: 1 / -1; }
+    .hero-text { padding: 24px 0 90px; align-self: center; }
+    .shows { gap: 110px; }
+    .show { grid-template-columns: 1fr 1fr; align-items: center; gap: 60px; }
+    .show:nth-child(even) > div:first-child { order: 2; }
+    .inside dl > div { grid-template-columns: 300px 1fr; }
+    .install .wrap { grid-template-columns: 1.4fr 1fr; align-items: center; }
+    section { padding: 110px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="logo"><img src="../assets/icon-192.png" alt="" width="40" height="40" />SUAP Terrain</div>
+    <div class="hero-text">
+      <h1>Le référentiel PSE dans ta poche, même sans réseau</h1>
+      <p>Un aide-mémoire gratuit pour sapeurs-pompiers. Tu tapes un mot, tu tombes sur la fiche et sur la page officielle.</p>
+      <div class="actions">
+        <a class="btn btn-white" href="../">Ouvrir l’appli</a>
+        <button class="btn btn-line" type="button" data-share>Partager</button>
+      </div>
+    </div>
+    <div class="phone"><img src="accueil.webp" width="624" height="1248" alt="Écran d’accueil de l’appli : accès rapide aux fiches hémorragie, réanimation, traumatismes, malaises" /></div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap shows">
+      <article class="show">
+        <div><h2>Tape «&nbsp;garrot&nbsp;», tout remonte</h2><p>La fiche réflexe, le matériel et les fiches officielles arrivent dans la même liste. Les fautes de frappe courantes sont corrigées.</p></div>
+        <div class="phone"><img loading="lazy" src="recherche.webp" width="624" height="1248" alt="Recherche du mot garrot : fiche 03, matériel et fiches officielles" /></div>
+      </article>
+      <article class="show">
+        <div><h2>Un doute ? Ouvre la page officielle</h2><p>Les 389 pages des Références techniques nationales PSE de juillet 2026 sont dans l’appli. Les boutons 📖 t’amènent à la bonne page.</p></div>
+        <div class="phone"><img loading="lazy" src="officielle.webp" width="624" height="1248" alt="Page 123 du référentiel PSE : garrot" /></div>
+      </article>
+      <article class="show">
+        <div><h2>ECG : chaque électrode à sa place</h2><p>Les couleurs et les positions, une par une, sur les schémas du référentiel. Et quoi vérifier quand le tracé est parasité. L’ECG reste réservé aux personnes habilitées, sur prescription médicale.</p></div>
+        <div class="phone"><img loading="lazy" src="ecg.webp" width="624" height="1248" alt="Onglet ECG : position de l’électrode C1 sur le thorax" /></div>
+      </article>
+      <article class="show">
+        <div><h2>La RCP au bon rythme</h2><p>Métronome de 100 à 120 par minute, alerte de relais toutes les 2 minutes, et l’heure des chocs notée en un appui.</p></div>
+        <div class="phone"><img loading="lazy" src="rcp.webp" width="624" height="1248" alt="Métronome et chronomètre de RCP" /></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="inside">
+    <div class="wrap">
+      <h2>Ce que tu trouves dedans</h2>
+      <dl>
+        <div><dt>15 fiches réflexes</dt><dd>De la sécurité au transport, avec les cas particuliers : accouchement, noyade, intoxication, hypothermie…</dd></div>
+        <div><dt>Référentiel PSE complet</dt><dd>389 pages, avec recherche dans le texte.</dd></div>
+        <div><dt>Outils de calcul</dt><dd>Autonomie de la bouteille d’O₂, Glasgow et EVDA, surface brûlée adulte et enfant, constantes par âge.</dd></div>
+        <div><dt>Bilans</dt><dd>La trame de bilan utilisée dans le Tarn-et-Garonne, étape par étape.</dd></div>
+        <div><dt>Inventaire VSAV</dt><dd>À cocher pendant la vérification, puis à exporter en PDF.</dd></div>
+        <div><dt>Mode nuit</dt><dd>Un écran sombre pour ne pas t’éblouir dans le véhicule.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="install">
+    <div class="wrap">
+      <div>
+        <h2>Sur ton téléphone en trois étapes</h2>
+        <ol>
+          <li>Ouvre l’appli, en Wi-Fi de préférence.</li>
+          <li>Appuie sur <strong>Installer</strong>, en bas à droite, et suis les étapes.</li>
+          <li>Garde-la ouverte jusqu’à voir <strong>389 / 389</strong> en bas de l’écran d’accueil.</li>
+        </ol>
+        <p class="lead">Android ou iPhone. Environ 21 Mo. Pas de magasin d’applis, pas de compte, pas de pub.</p>
+        <div class="actions" style="margin-top:24px"><a class="btn btn-red" href="../">Ouvrir l’appli</a></div>
+      </div>
+      <div class="qr"><img src="qr.svg" alt="QR code vers l’appli SUAP Terrain" width="210" height="210" />Scanne avec un autre téléphone</div>
+    </div>
+  </section>
+
+  <section class="limits">
+    <div class="wrap">
+      <h2>À savoir avant de t’en servir</h2>
+      <ul>
+        <li><strong>C’est un aide-mémoire personnel, pas une appli officielle.</strong> Il n’est édité ni validé par la DGSCGC ou un SDIS.</li>
+        <li><strong>Il ne remplace ni ta formation, ni les protocoles de ton SDIS, ni les ordres médicaux.</strong> Ils priment toujours.</li>
+        <li><strong>Ton inventaire et tes saisies restent sur ton téléphone.</strong> L’appli ne les envoie nulle part.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">SUAP Terrain · D’après les Références techniques nationales PSE, DGSCGC, juillet 2026</div></footer>
+
+<script>
+  document.querySelector('[data-share]').addEventListener('click', async (e) => {
+    const button = e.currentTarget;
+    const url = location.href.split('#')[0];
+    if (navigator.share) {
+      navigator.share({ title: 'SUAP Terrain', text: 'Le référentiel PSE dans ta poche, même sans réseau', url }).catch(() => {});
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      button.textContent = 'Lien copié';
+    } catch (_) {
+      window.prompt('Copie ce lien :', url);
+    }
+  });
+</script>
+</body>
+</html>
