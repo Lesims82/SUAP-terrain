@@ -108,23 +108,36 @@ window.SUAP = window.SUAP || {};
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
-  function playBeep(freq, durationMs) {
+  // Volume presque au maximum, son aigu et riche : c'est ce que les petits
+  // haut-parleurs de téléphone rendent le plus fort.
+  const BEEP_LEVEL = 0.95;
+  const BEEP_BEAT = [2000, 80];
+  const BEEP_END_CYCLE = [2800, 160];
+  const BEEP_RELAY = [3200, 600];
+
+  function playBeep([freq, durationMs]) {
     if (!state.cprSound) return;
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       if (!state.audioCtx) state.audioCtx = new AudioContextClass();
-      if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+      // iPhone : sans ce réglage, le bouton silencieux coupe aussi le métronome
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      if (state.audioCtx.state !== 'running') state.audioCtx.resume().catch(() => {});
+      const start = state.audioCtx.currentTime;
+      const end = start + durationMs / 1000;
       const osc = state.audioCtx.createOscillator();
       const gain = state.audioCtx.createGain();
-      osc.type = 'sine';
+      osc.type = 'square';
       osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.18, state.audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + durationMs / 1000);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(BEEP_LEVEL, start + 0.003);
+      gain.gain.setValueAtTime(BEEP_LEVEL, end - 0.015);
+      gain.gain.linearRampToValueAtTime(0, end);
       osc.connect(gain);
       gain.connect(state.audioCtx.destination);
-      osc.start();
-      osc.stop(state.audioCtx.currentTime + durationMs / 1000);
+      osc.start(start);
+      osc.stop(end);
     } catch (_) {
       // AudioContext blocked or unsupported
     }
@@ -159,7 +172,7 @@ window.SUAP = window.SUAP || {};
     const tickBeat = () => {
       state.cprBeatCount = (state.cprBeatCount % cycleMax) + 1;
       const isEndCycle = state.cprBeatCount === cycleMax;
-      playBeep(isEndCycle ? 1040 : 720, isEndCycle ? 120 : 55);
+      playBeep(isEndCycle ? BEEP_END_CYCLE : BEEP_BEAT);
       if (navigator.vibrate) {
         try {
           navigator.vibrate(isEndCycle ? 60 : 20);
@@ -191,7 +204,7 @@ window.SUAP = window.SUAP || {};
       const relayMark = Math.floor(state.cprElapsedSec / 120);
       if (relayMark > state.cprLastRelayMark) {
         state.cprLastRelayMark = relayMark;
-        playBeep(1320, 350);
+        playBeep(BEEP_RELAY);
         if (navigator.vibrate) {
           try {
             navigator.vibrate([120, 80, 120]);
@@ -362,6 +375,7 @@ window.SUAP = window.SUAP || {};
 
     body.querySelector('#cpr-sound-btn').addEventListener('click', () => {
       state.cprSound = !state.cprSound;
+      playBeep(BEEP_END_CYCLE); // réactiver le son le fait entendre : pratique pour régler le volume
       render(rootContainer);
     });
 
