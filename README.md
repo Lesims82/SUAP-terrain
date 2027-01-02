@@ -26,7 +26,7 @@ Application terrain mobile-first **100 % hors-ligne** (PWA zéro-dépendance) co
    - **Favoris**, **mode gants** (boutons d'au moins 56 px) et encadré **Sources et validation** sous chaque fiche. Relecture humaine à renseigner dans `REVIEWS` (`js/data/referentiel.js`).
 
 2. **Outils terrain & Métronome RCP**
-   - Métronome sonore + visuel + vibreur (100/110/120 BPM), chrono total, alerte 2 minutes (relais/DAE) et journal horodaté (chocs, Naloxone, relais).
+   - Métronome sonore + visuel + vibreur (100/110/120 BPM), pause d'insufflation ou compressions en continu, chrono total, alerte 2 minutes (relais/DAE) et journal horodaté (chocs, Naloxone, relais).
    - Score rapide **EVDA** + **Glasgow**.
    - Calculateur d'**autonomie bouteille O₂** + débits par dispositif.
    - **Accouchement** : signes d'imminence et éléments à recueillir.

@@ -3,6 +3,9 @@ window.SUAP = window.SUAP || {};
 (function () {
   const STORAGE_KEY = 'suap_terrain_centre_vsav_v2';
 
+  // Ancien nom par défaut, remplacé chez ceux qui ne l'avaient pas changé
+  const OLD_CENTRE_NAME = 'Mon Centre — VSAV (SDIS 82)';
+
   let printModalOpen = false;
   let printModalPushedHistory = false;
 
@@ -53,9 +56,9 @@ window.SUAP = window.SUAP || {};
     if (Object.keys(inventories).length === 0) return null;
     return {
       centreName:
-        typeof raw.centreName === 'string' && raw.centreName.trim()
+        typeof raw.centreName === 'string' && raw.centreName.trim() && raw.centreName.trim() !== OLD_CENTRE_NAME
           ? raw.centreName.trim()
-          : 'Mon Centre — VSAV (SDIS 82)',
+          : 'Mon Centre — VSAV',
       sacNumber: typeof raw.sacNumber === 'string' ? raw.sacNumber : '',
       verifierName: typeof raw.verifierName === 'string' ? raw.verifierName : '',
       inventories,
@@ -505,7 +508,7 @@ window.SUAP = window.SUAP || {};
 
     container.innerHTML = `
       <!-- Sélecteur d'inventaire (Sac O2 / Lot O2 FPT / Pharmacie VSAV) -->
-      <div class="chips-row" role="tablist" aria-label="Inventaires Mon Centre">
+      <div class="chips-row" role="group" aria-label="Inventaires Mon Centre">
         ${invKeys()
           .map((key) => {
             const item = data.inventories[key];
@@ -565,7 +568,7 @@ window.SUAP = window.SUAP || {};
           </div>
         </div>
 
-        <div class="progress-track" aria-label="Avancement vérification">
+        <div class="progress-track" role="img" aria-label="Avancement vérification">
           <div class="progress-fill" id="vsav-progress-fill" style="width:${pct}%;"></div>
         </div>
 
@@ -639,7 +642,7 @@ window.SUAP = window.SUAP || {};
       </div>
 
       <!-- Filtres -->
-      <div class="chips-row" role="tablist">
+      <div class="chips-row" role="group">
         <button class="chip ${uiState.filter === 'all' ? 'active' : ''}" data-vsav-filter="all">Tout (${stats.total})</button>
         <button class="chip ${uiState.filter === 'pending' ? 'active' : ''}" data-vsav-filter="pending">À vérifier (${stats.pending})</button>
         <button class="chip ${uiState.filter === 'issue' ? 'active' : ''}" data-vsav-filter="issue">${isPharma ? 'À commander' : 'Anomalies'} (${stats.issues})</button>
@@ -1105,7 +1108,7 @@ window.SUAP = window.SUAP || {};
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `inventaires-centre-sdis82-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `inventaires-centre-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       window.SUAP.App.showToast('Sauvegarde JSON téléchargée');

@@ -72,6 +72,7 @@ window.SUAP = window.SUAP || {};
           value="${escapeHtml(state.query)}"
           autocomplete="off"
           aria-autocomplete="list"
+          role="combobox"
           aria-controls="autocomplete-dropdown"
           aria-expanded="false"
         />
@@ -279,6 +280,11 @@ window.SUAP = window.SUAP || {};
         ${
           !q
             ? `
+          ${
+            window.SUAP.App.hasVictimData()
+              ? `<button class="btn btn-secondary btn-block" id="new-intervention-btn">🧹 Nouvelle intervention : tout décocher</button>`
+              : ''
+          }
           <section>
             <div class="section-label"><span>★ Mes favoris</span></div>
             ${
@@ -336,7 +342,7 @@ window.SUAP = window.SUAP || {};
             : ''
         }
 
-        <div class="chips-row" role="tablist" aria-label="Catégories">
+        <div class="chips-row" role="group" aria-label="Catégories">
           ${window.SUAP.CATEGORIES.map(
             (cat) => `
             <button class="chip ${state.category === cat.id ? 'active' : ''}" data-category="${cat.id}">
@@ -415,6 +421,15 @@ window.SUAP = window.SUAP || {};
       contentEl.querySelectorAll('[data-open-official]').forEach((btn) => {
         btn.addEventListener('click', () => executeSuggestion(official[Number(btn.getAttribute('data-open-official'))]));
       });
+
+      const newBtn = contentEl.querySelector('#new-intervention-btn');
+      if (newBtn) {
+        newBtn.addEventListener('click', () => {
+          if (!confirm('Effacer les cases cochées, les scores et le journal RCP ? Favoris et inventaires sont gardés.')) return;
+          window.SUAP.App.startNewIntervention();
+          window.SUAP.App.showToast('Prêt pour une nouvelle intervention');
+        });
+      }
 
       const glovesBtn = contentEl.querySelector('#gloves-toggle');
       if (glovesBtn) {
@@ -886,6 +901,7 @@ window.SUAP = window.SUAP || {};
           (k) => k.startsWith(p.id + ':') && state.checkedSteps[k]
         );
         if (resetChecks) resetChecks.style.display = anyChecked ? 'inline-flex' : 'none';
+        if (state.refreshList) state.refreshList(); // bouton « Nouvelle intervention » de l'accueil
       };
 
       row.addEventListener('click', (e) => {
@@ -916,5 +932,10 @@ window.SUAP = window.SUAP || {};
     render,
     openProtocol,
     closeModal,
+    hasVictimData: () => Object.values(state.checkedSteps).some(Boolean),
+    resetVictim: () => {
+      state.checkedSteps = {};
+      saveCheckedSteps();
+    },
   };
 })();

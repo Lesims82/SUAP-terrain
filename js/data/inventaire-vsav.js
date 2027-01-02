@@ -2,7 +2,7 @@ window.SUAP = window.SUAP || {};
 
 // Inventaires officiels intégrés (Sac O2 VSAV, Lot O2 FPT, Dotation / Pharmacie VSAV)
 window.SUAP.INVENTAIRE_VSAV_DEFAULT = {
-  centreName: 'Mon Centre — VSAV (SDIS 82)',
+  centreName: 'Mon Centre — VSAV',
   inventories: {
     'sac-o2': {
       id: 'sac-o2',

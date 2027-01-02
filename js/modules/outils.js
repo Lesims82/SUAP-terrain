@@ -23,6 +23,11 @@ window.SUAP = window.SUAP || {};
   }
 
   const savedCpr = loadCprSaved();
+  // Appli fermée ou rechargée pendant une RCP : le chrono a continué à tourner
+  const cprInterrupted = !!(savedCpr && savedCpr.cprRunning && Number(savedCpr.cprStartTime));
+  const savedElapsed = cprInterrupted
+    ? Math.max(0, Math.floor((Date.now() - Number(savedCpr.cprStartTime)) / 1000))
+    : (savedCpr && Number(savedCpr.cprElapsedSec)) || 0;
 
   const state = {
     activeTool: 'normes',
@@ -30,13 +35,15 @@ window.SUAP = window.SUAP || {};
     cprRunning: false,
     cprBpm: (savedCpr && Number(savedCpr.cprBpm)) || 110,
     cprMode: (savedCpr && savedCpr.cprMode) || '30:2',
+    cprVentPause: !(savedCpr && savedCpr.cprVentPause === false),
     cprSound: true,
-    cprStartTime: null,
-    cprElapsedSec: (savedCpr && Number(savedCpr.cprElapsedSec)) || 0,
+    cprInterrupted,
+    cprStartTime: cprInterrupted ? Number(savedCpr.cprStartTime) : null,
+    cprElapsedSec: savedElapsed,
     cprBeatCount: 0,
     cprShocks: (savedCpr && Number(savedCpr.cprShocks)) || 0,
     cprEvents: (savedCpr && Array.isArray(savedCpr.cprEvents) ? savedCpr.cprEvents : []),
-    cprLastRelayMark: 0,
+    cprLastRelayMark: Math.floor(savedElapsed / 120),
     cprBeatTimer: null,
     cprClockTimer: null,
     audioCtx: null,
@@ -63,6 +70,9 @@ window.SUAP = window.SUAP || {};
         JSON.stringify({
           cprBpm: state.cprBpm,
           cprMode: state.cprMode,
+          cprVentPause: state.cprVentPause,
+          cprRunning: state.cprRunning,
+          cprStartTime: state.cprStartTime,
           cprElapsedSec: state.cprElapsedSec,
           cprShocks: state.cprShocks,
           cprEvents: state.cprEvents,
@@ -143,9 +153,13 @@ window.SUAP = window.SUAP || {};
     }
   }
 
+  function ventilationLabel() {
+    return state.cprMode === '3:1' ? '1 INSUFFLATION' : '2 INSUFFLATIONS';
+  }
+
   function stopCprTimers() {
     if (state.cprBeatTimer) {
-      clearInterval(state.cprBeatTimer);
+      clearTimeout(state.cprBeatTimer);
       state.cprBeatTimer = null;
     }
     if (state.cprClockTimer) {
@@ -153,6 +167,11 @@ window.SUAP = window.SUAP || {};
       state.cprClockTimer = null;
     }
   }
+
+  // Temps laissé aux insufflations, du dernier appui au suivant. Le référentiel donne
+  // environ 1 seconde par insufflation (p. 144, 145 et 147) ; le temps de relâchement
+  // entre deux insufflations est un choix de l'appli.
+  const VENTILATION_MS = { '30:2': 4000, '15:2': 4000, '3:1': 1500 };
 
   function startCpr(container) {
     stopCprTimers();
@@ -163,11 +182,18 @@ window.SUAP = window.SUAP || {};
       state.cprEvents.unshift(`${nowTimeStr()} — Début RCP (${state.cprMode})`);
       saveCprState();
     } else {
-      state.cprStartTime = Date.now() - state.cprElapsedSec * 1000;
+      if (!state.cprInterrupted) state.cprStartTime = Date.now() - state.cprElapsedSec * 1000;
+      else state.cprElapsedSec = Math.floor((Date.now() - state.cprStartTime) / 1000);
     }
+    state.cprInterrupted = false;
+    // Relais déjà passés : ne pas les annoncer une deuxième fois
+    state.cprLastRelayMark = Math.floor(state.cprElapsedSec / 120);
+    saveCprState();
 
     const cycleMax = state.cprMode === '30:2' ? 30 : state.cprMode === '15:2' ? 15 : 3;
     const intervalMs = Math.round(60000 / state.cprBpm);
+
+    let nextBeatAt = performance.now();
 
     const tickBeat = () => {
       state.cprBeatCount = (state.cprBeatCount % cycleMax) + 1;
@@ -185,10 +211,20 @@ window.SUAP = window.SUAP || {};
         orb.classList.add('beat');
         setTimeout(() => orb.classList.remove('beat'), 110);
       }
+
+      const ventilate = isEndCycle && state.cprVentPause;
+      const ventEl = document.getElementById('cpr-vent');
+      if (ventEl) ventEl.textContent = ventilate ? ventilationLabel() : '';
+      if (orb) orb.classList.toggle('ventilate', ventilate);
+
+      // Prochain battement calé sur l'heure prévue : la cadence ne dérive pas
+      const now = performance.now();
+      nextBeatAt += ventilate ? VENTILATION_MS[state.cprMode] : intervalMs;
+      if (nextBeatAt < now) nextBeatAt = now + intervalMs;
+      state.cprBeatTimer = setTimeout(tickBeat, nextBeatAt - now);
     };
 
     tickBeat();
-    state.cprBeatTimer = setInterval(tickBeat, intervalMs);
 
     state.cprClockTimer = setInterval(() => {
       const nextSec = Math.floor((Date.now() - state.cprStartTime) / 1000);
@@ -226,7 +262,14 @@ window.SUAP = window.SUAP || {};
     render(container);
   }
 
-  function resetCpr(container) {
+  function askResetCpr(container) {
+    const used = state.cprElapsedSec > 0 || state.cprEvents.length > 0;
+    if (used && !confirm('Effacer le chrono, les chocs et le journal de cette RCP ?')) return;
+    resetCpr();
+    render(container);
+  }
+
+  function resetCpr() {
     state.cprRunning = false;
     stopCprTimers();
     releaseWakeLock();
@@ -235,9 +278,25 @@ window.SUAP = window.SUAP || {};
     state.cprBeatCount = 0;
     state.cprShocks = 0;
     state.cprEvents = [];
+    state.cprInterrupted = false;
     state.cprLastRelayMark = 0;
     saveCprState();
-    render(container);
+  }
+
+  function hasVictimData() {
+    return (
+      state.cprElapsedSec > 0 ||
+      state.cprEvents.length > 0 ||
+      state.evda !== 'E' ||
+      state.gcsY + state.gcsV + state.gcsM !== 15 ||
+      state.wallaceExtraPalms > 0 ||
+      Object.values(state.wallaceSelected).some(Boolean)
+    );
+  }
+
+  function resetVictim() {
+    resetCpr();
+    Object.assign(state, { evda: 'E', gcsY: 4, gcsV: 5, gcsM: 6, wallaceChild: false, wallaceSelected: {}, wallaceExtraPalms: 0 });
   }
 
   function setActiveTool(toolId) {
@@ -248,7 +307,7 @@ window.SUAP = window.SUAP || {};
 
   function render(container) {
     container.innerHTML = `
-      <div class="chips-row" role="tablist" aria-label="Outils terrain">
+      <div class="chips-row" role="group" aria-label="Outils terrain">
         ${TOOLS.map(
           (t) => `
           <button class="chip ${state.activeTool === t.id ? 'active' : ''}" data-tool-tab="${t.id}">
@@ -319,20 +378,22 @@ window.SUAP = window.SUAP || {};
             <span style="font-size:0.72rem; font-weight:800; text-transform:uppercase;">${state.cprMode}</span>
             <span id="cpr-beat-num" style="font-size:1.35rem; font-weight:900; font-family:monospace;">${state.cprBeatCount} / ${cycleMax}</span>
           </div>
+          <div id="cpr-vent" class="cpr-vent" aria-live="polite"></div>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           ${
             state.cprRunning
               ? `<button id="cpr-pause-btn" class="btn btn-secondary">⏸ Pause</button>`
-              : `<button id="cpr-start-btn" class="btn btn-primary">▶ Démarrer RCP</button>`
+              : `<button id="cpr-start-btn" class="btn btn-primary">▶ ${state.cprElapsedSec > 0 ? 'Reprendre' : 'Démarrer'} RCP</button>`
           }
           <button id="cpr-reset-btn" class="btn btn-secondary">↺ Réinitialiser</button>
         </div>
+        ${state.cprInterrupted ? '<p class="alert-box alert-warning" style="margin:0;">Appli fermée pendant la RCP : le chrono a continué. Appuie sur « Reprendre ».</p>' : ''}
 
         <div class="field-grid">
           <div class="field">
-            <label>Protocole (Fiche 05)</label>
+            <label for="cpr-mode-select">Protocole (Fiche 05)</label>
             <select id="cpr-mode-select" class="select">
               <option value="30:2" ${state.cprMode === '30:2' ? 'selected' : ''}>Adulte — 30 : 2 (2 mains)</option>
               <option value="15:2" ${state.cprMode === '15:2' ? 'selected' : ''}>Enfant / Nourrisson — 15 : 2</option>
@@ -340,12 +401,20 @@ window.SUAP = window.SUAP || {};
             </select>
           </div>
           <div class="field">
-            <label>Fréquence (100–120/min · nouveau-né 120)</label>
+            <label for="cpr-bpm-select">Fréquence (100–120/min · nouveau-né 120)</label>
             <select id="cpr-bpm-select" class="select">
               <option value="100" ${state.cprBpm === 100 ? 'selected' : ''}>100 /min</option>
               <option value="110" ${state.cprBpm === 110 ? 'selected' : ''}>110 /min</option>
               <option value="120" ${state.cprBpm === 120 ? 'selected' : ''}>120 /min</option>
             </select>
+          </div>
+          <div class="field full">
+            <label for="cpr-vent-select">Insufflations</label>
+            <select id="cpr-vent-select" class="select">
+              <option value="pause" ${state.cprVentPause ? 'selected' : ''}>Pause pour insuffler</option>
+              <option value="continu" ${state.cprVentPause ? '' : 'selected'}>Compressions en continu</option>
+            </select>
+            <p style="margin:4px 0 0; font-size:0.78rem; color:var(--text-muted);">${state.cprVentPause ? `Pause de ${String(VENTILATION_MS[state.cprMode] / 1000).replace('.', ',')} s : réglage de l’appli. Le référentiel donne environ 1 s par insufflation, sans durée de pause.` : 'Le son ne s’arrête pas entre les cycles.'}</p>
           </div>
         </div>
 
@@ -371,12 +440,19 @@ window.SUAP = window.SUAP || {};
     if (startBtn) startBtn.addEventListener('click', () => startCpr(rootContainer));
     const pauseBtn = body.querySelector('#cpr-pause-btn');
     if (pauseBtn) pauseBtn.addEventListener('click', () => pauseCpr(rootContainer));
-    body.querySelector('#cpr-reset-btn').addEventListener('click', () => resetCpr(rootContainer));
+    body.querySelector('#cpr-reset-btn').addEventListener('click', () => askResetCpr(rootContainer));
 
     body.querySelector('#cpr-sound-btn').addEventListener('click', () => {
       state.cprSound = !state.cprSound;
       playBeep(BEEP_END_CYCLE); // réactiver le son le fait entendre : pratique pour régler le volume
       render(rootContainer);
+    });
+
+    body.querySelector('#cpr-vent-select').addEventListener('change', (e) => {
+      state.cprVentPause = e.target.value === 'pause';
+      saveCprState();
+      if (state.cprRunning) startCpr(rootContainer);
+      else render(rootContainer);
     });
 
     body.querySelector('#cpr-mode-select').addEventListener('change', (e) => {
@@ -885,5 +961,7 @@ window.SUAP = window.SUAP || {};
   window.SUAP.OutilsModule = {
     render,
     setActiveTool,
+    hasVictimData,
+    resetVictim,
   };
 })();

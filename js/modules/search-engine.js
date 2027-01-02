@@ -130,6 +130,8 @@ window.SUAP = window.SUAP || {};
     chaleur: ['canicule', 'insolation', 'coup de chaleur', 'crampe', 'hyperthermie'],
     canicule: ['chaleur', 'insolation', 'coup de chaleur'],
     foudre: ['orage', 'electrique', 'cercle'],
+    electrisation: ['electrique', 'electrocution', 'courant'],
+    crush: ['ecrasement', 'compression'],
     electrique: ['electrocution', 'courant', 'cable', 'brulure', 'securiser'],
     explosion: ['blast', 'novi', 'primaire'],
     blast: ['explosion', 'onde de choc'],
@@ -207,6 +209,7 @@ window.SUAP = window.SUAP || {};
     naloxone: 'logi-13:sub:1',
     rachis: 'logi-11',
     convulsion: 'logi-12:sub:1',
+    'arret cardiaque': 'logi-05',
   };
 
   const POPULAR_SUGGESTIONS = [

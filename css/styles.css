@@ -6,9 +6,9 @@
   --border: #253352;
   --text: #f1f5f9;
   --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  --text-dim: #8493aa;
 
-  --red: #ef4444;
+  --red: #f87171;
   --red-bg: rgba(239, 68, 68, 0.14);
   --red-border: rgba(239, 68, 68, 0.42);
 
@@ -16,7 +16,7 @@
   --amber-bg: rgba(245, 158, 11, 0.14);
   --amber-border: rgba(245, 158, 11, 0.42);
 
-  --blue: #3b82f6;
+  --blue: #60a5fa;
   --blue-bg: rgba(59, 130, 246, 0.15);
   --blue-border: rgba(59, 130, 246, 0.42);
 
@@ -41,13 +41,13 @@ html.day-mode {
   --border: #cbd5e1;
   --text: #0f172a;
   --text-muted: #475569;
-  --text-dim: #64748b;
+  --text-dim: #56657b;
 
-  --red: #dc2626;
+  --red: #cc1f1f;
   --red-bg: #fef2f2;
   --red-border: #fca5a5;
 
-  --amber: #d97706;
+  --amber: #b45309;
   --amber-bg: #fffbeb;
   --amber-border: #fcd34d;
 
@@ -55,7 +55,7 @@ html.day-mode {
   --blue-bg: #eff6ff;
   --blue-border: #93c5fd;
 
-  --green: #059669;
+  --green: #047857;
   --green-bg: #ecfdf5;
   --green-border: #6ee7b7;
 
@@ -597,8 +597,8 @@ button {
 }
 
 .chip.active {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: #2563eb;
+  border-color: #2563eb;
   color: #ffffff;
 }
 
@@ -910,7 +910,7 @@ button {
 }
 
 .inline-fiche-link:hover {
-  background: var(--blue);
+  background: #2563eb;
   color: #ffffff;
 }
 
@@ -928,7 +928,7 @@ button {
 }
 
 .step-check-btn.done .check-box {
-  background: var(--green);
+  background: #047857;
   border-color: var(--green);
   color: #ffffff;
 }
@@ -1092,17 +1092,17 @@ button {
 }
 
 .btn-primary {
-  background: var(--red);
+  background: #cc1f1f;
   color: #ffffff;
 }
 
 .btn-blue {
-  background: var(--blue);
+  background: #2563eb;
   color: #ffffff;
 }
 
 .btn-green {
-  background: var(--green);
+  background: #047857;
   color: #ffffff;
 }
 
@@ -1247,7 +1247,7 @@ button {
 
 .cpr-orb.beat {
   transform: scale(1.1);
-  background: var(--red);
+  background: #cc1f1f;
   color: #ffffff;
 }
 
@@ -1805,7 +1805,7 @@ html:not(.day-mode) .s82-red-letter {
 }
 
 .s82-guide-item.done .s82-guide-check .check-box {
-  background: var(--green);
+  background: #047857;
   border-color: var(--green);
   color: #ffffff;
 }
@@ -2164,7 +2164,7 @@ html:not(.day-mode) .capture-img {
 }
 
 .ecg-tab.active {
-  background: var(--blue);
+  background: #2563eb;
   border-color: var(--blue);
   color: #ffffff;
 }
@@ -2415,4 +2415,25 @@ html:not(.day-mode) .capture-img {
 
 .gloves .app-shell {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Métronome : temps des insufflations */
+.cpr-vent {
+  min-height: 34px;
+  margin-top: 8px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--blue);
+}
+
+.cpr-orb.ventilate {
+  border-color: var(--blue);
+  background: var(--blue-bg);
+}
+
+/* Étiquettes posées sur les bandeaux de couleur du schéma, clairs de jour comme de nuit */
+:is(.s82-box-head, .s82-green-strip) > .s82-chip {
+  background: #ffffff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
 }

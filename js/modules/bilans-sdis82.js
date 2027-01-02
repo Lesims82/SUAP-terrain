@@ -101,9 +101,9 @@ window.SUAP = window.SUAP || {};
   function renderSchemaHtml() {
     return `
       <div class="s82-board">
-        <!-- En-tête officiel fidèle au schéma -->
+        <!-- En-tête -->
         <div class="s82-top">
-          <div class="s82-banner-title">LES BILANS SDIS 82</div>
+          <div class="s82-banner-title">LES BILANS</div>
           <div class="s82-principes">
             <div class="s82-principes-title">Principes fondamentaux :</div>
             <ul>
@@ -116,7 +116,7 @@ window.SUAP = window.SUAP || {};
 
         <p class="s82-hint">💡 Touche n’importe quel élément du schéma pour ouvrir directement la fiche réflexe ou l’outil correspondant.</p>
 
-        <!-- 4 Colonnes exactes du schéma SDIS 82 -->
+        <!-- 4 colonnes du schéma -->
         <div class="s82-columns">
           <!-- COLONNE 1 : 1er Regard -->
           <section class="s82-col">
@@ -416,9 +416,9 @@ window.SUAP = window.SUAP || {};
   function render(container) {
     container.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div class="chips-row" role="tablist" aria-label="Affichage Les Bilans SDIS 82">
+        <div class="chips-row" role="group" aria-label="Affichage des bilans">
           <button type="button" class="chip ${state.mode === 'schema' ? 'active' : ''}" data-s82-mode="schema">
-            🗂️ Schéma SDIS 82 (complet)
+            🗂️ Schéma complet
           </button>
           <button type="button" class="chip ${state.mode === 'guide' ? 'active' : ''}" data-s82-mode="guide">
             🧭 Parcours guidé (1er → 4e Regard)
@@ -475,7 +475,7 @@ window.SUAP = window.SUAP || {};
         state.checkedRegards = {};
         state.guideStep = 0;
         saveGuideChecks();
-        window.SUAP.App.showToast('Parcours Bilans 82 réinitialisé');
+        window.SUAP.App.showToast('Parcours des bilans réinitialisé');
         render(container);
       });
     }
@@ -506,5 +506,11 @@ window.SUAP = window.SUAP || {};
 
   window.SUAP.BilansSdis82Module = {
     render,
+    hasVictimData: () => Object.values(state.checkedRegards).some(Boolean),
+    resetVictim: () => {
+      state.checkedRegards = {};
+      state.guideStep = 0;
+      saveGuideChecks();
+    },
   };
 })();

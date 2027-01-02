@@ -190,6 +190,40 @@ window.SUAP = window.SUAP || {};
     window.SUAP.CapturesModule.downloadMissingPages(updatePagesStatus).catch(() => {});
   }
 
+  // ---- Nouvelle intervention : rien ne doit rester de la victime précédente ----
+  const LAST_USE_KEY = 'suap_terrain_derniere_utilisation_v1';
+  const VICTIM_DATA_MAX_AGE_MS = 4 * 3600 * 1000;
+  const victimModules = () => [window.SUAP.FichesModule, window.SUAP.BilansSdis82Module, window.SUAP.OutilsModule];
+
+  function hasVictimData() {
+    return victimModules().some((m) => m.hasVictimData());
+  }
+
+  function startNewIntervention() {
+    victimModules().forEach((m) => m.resetVictim());
+    renderActiveTab();
+  }
+
+  function noteUse() {
+    try {
+      localStorage.setItem(LAST_USE_KEY, String(Date.now()));
+    } catch (_) {}
+  }
+
+  // Après 4 h sans toucher l'appli, les cases et scores sont ceux d'une autre victime
+  function clearStaleVictimData() {
+    let last = 0;
+    try {
+      last = Number(localStorage.getItem(LAST_USE_KEY)) || 0;
+    } catch (_) {}
+    if (last && Date.now() - last > VICTIM_DATA_MAX_AGE_MS && hasVictimData()) {
+      window.SUAP.FichesModule.closeModal(false);
+      startNewIntervention();
+      showToast('Cases et scores de la dernière intervention effacés');
+    }
+    noteUse();
+  }
+
   function init() {
     // Theme init (default: light day mode)
     let savedTheme = 'day';
@@ -257,6 +291,12 @@ window.SUAP = window.SUAP || {};
 
     registerServiceWorker();
     renderActiveTab();
+    clearStaleVictimData();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') clearStaleVictimData();
+      else noteUse();
+    });
+    document.addEventListener('pointerdown', noteUse, { passive: true });
   }
 
   window.SUAP.App = {
@@ -264,6 +304,8 @@ window.SUAP = window.SUAP || {};
     showToast,
     glovesOn,
     setGloves,
+    hasVictimData,
+    startNewIntervention,
   };
 
   if (document.readyState === 'loading') {
